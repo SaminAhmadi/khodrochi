@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0f1b2d;
+  --muted: #5e6a7d;
+  --paper: #f3f5f8;
+  --card: #ffffff;
+  --line: #e2e6ed;
+  --blue: #2348e8;
+  --blue-soft: #e9eeff;
+  --green: #0e9384;
+  --green-soft: #e3f5f2;
+  --amber: #c97a06;
+  --amber-soft: #fdf1dc;
+  --divar: #c4302b;
+  --bama: #2348e8;
+  --sheypoor: #7a3fe0;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-divar: var(--divar);
+  --color-bama: var(--bama);
+  --color-sheypoor: var(--sheypoor);
+  --font-sans: var(--font-vazirmatn), Tahoma, "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
