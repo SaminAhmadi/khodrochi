@@ -1,0 +1,50 @@
+/* Single-source @font-face manifest for static HTML prototypes in design-reference/.
+   Points directly to the same woff2 files loaded by next/font/local in src/app/layout.tsx. */
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("./Yekan Bakh FaNum/webfonts/woff2/YekanBakhFaNum-Light.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./Yekan Bakh FaNum/webfonts/woff2/YekanBakhFaNum-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./Yekan Bakh FaNum/webfonts/woff2/YekanBakhFaNum-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./Yekan Bakh FaNum/webfonts/woff2/YekanBakhFaNum-Bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("./Yekan Bakh FaNum/webfonts/woff2/YekanBakhFaNum-ExtraBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("./Yekan Bakh FaNum/webfonts/woff2/YekanBakhFaNum-Black.woff2") format("woff2");
+}
