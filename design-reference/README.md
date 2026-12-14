@@ -6,7 +6,8 @@ Approved UI direction (Dec 2026). Use this folder as the visual source of truth 
 
 | File | What it is |
 | :--- | :--- |
-| `chat-prototype.html` | Interactive prototype (open in a browser). Mock data only. Try the 4 suggestion tiles. |
+| `chat-prototype-v2.html` | Modernized interactive prototype with Yekan Bakh FaNum, vector icons, and an embedded **Colorfigures 3D car inspection model** («کارشناسی سه‌بعدی»: 360° orbit, hinged hood, paint-coat overlay, laser paint scan, running engine, X-ray mechanical internals). |
+| `chat-prototype.html` | Original interactive prototype (v1 baseline, updated to shared Yekan Bakh FaNum). |
 | `empty-chat-mockup.jpg` | Static mockup of the empty chat / landing screen. |
 
 ## Core flow
@@ -34,15 +35,15 @@ Approved UI direction (Dec 2026). Use this folder as the visual source of truth 
 | `--bama` | `#2348E8` | Bama source tag |
 | `--sheypoor` | `#7A3FE0` | Sheypoor source tag |
 
-- **Font:** Vazirmatn (via `next/font`); the prototype falls back to Tahoma.
-- **Direction:** RTL-first (`dir="rtl"`), Persian digits, prices in spoken Toman (`۹۴۰ میلیون`, `۱٫۰۲ میلیارد`).
+- **Font:** **Yekan Bakh FaNum** — single source of truth in `public/fonts/yekanbakh/Yekan Bakh FaNum/webfonts/woff2/` (loaded via `next/font/local` in `src/app/layout.tsx` and via `public/fonts/yekanbakh/yekanbakh.css` in static `design-reference/` prototypes).
+- **Direction:** RTL-first (`dir="rtl"`), Persian digits, `tabular-nums` for prices/mileage/scores, prices in spoken Toman (`۹۴۰ میلیون`, `۱٫۰۲ میلیارد`).
 - **Easing:** `cubic-bezier(.2,.85,.25,1)` for glides, `cubic-bezier(.34,1.56,.64,1)` for spring pops.
 - **Motion rule:** respect `prefers-reduced-motion`. Animation should show progress or a state change, not decorate.
 
 ## Signature components
 
 - **Road tracker:** search progress per platform with live counts.
-- **Body paint map:** small top-down car SVG on each card; green = original, amber = painted.
+- **Body paint map & 3D Karshenasi inspector:** small top-down car SVG on each card + expandable Colorfigures hand-inked isometric 3D car model (360° orbit, color-coded paint inspection, hinged hood, and X-ray mechanical view).
 - **Match reason pill:** why a car matched (e.g. "۶۰ میلیون زیر بودجه‌ت").
 - **Market price track:** cross-platform ads plotted against the market average.
 - **Busy ring:** conic-gradient border on the input while the AI works.
