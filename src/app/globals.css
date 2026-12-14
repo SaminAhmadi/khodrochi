@@ -1,37 +1,82 @@
 @import "tailwindcss";
 
 :root {
+  /* Core surfaces & ink */
   --ink: #0f1b2d;
   --muted: #5e6a7d;
   --paper: #f3f5f8;
+  --paper-subtle: #eaeef5;
   --card: #ffffff;
   --line: #e2e6ed;
+  --line-strong: #c4cedf;
+
+  /* Primary brand accent (1 locked hue) */
   --blue: #2348e8;
   --blue-soft: #e9eeff;
+
+  /* Semantic status */
   --green: #0e9384;
   --green-soft: #e3f5f2;
   --amber: #c97a06;
   --amber-soft: #fdf1dc;
+  --amber-line: #f3d9a6;
+  --danger: #c8322b;
+  --danger-soft: #fdeceb;
+
+  /* Classifieds platforms */
   --divar: #c4302b;
   --bama: #2348e8;
   --sheypoor: #7a3fe0;
+
+  /* 3D Colorfigures studio */
+  --sketch-paper: #f7f5ee;
+  --sketch-ink: #1d2430;
+  --sketch-border: #d8d3c5;
+  --sketch-shadow: #41538f;
+  --sketch-callout: #fff8e3;
+
+  /* Shape & motion scale */
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
+  --ease-glide: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme inline {
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-paper: var(--paper);
+  --color-paper-subtle: var(--paper-subtle);
   --color-card: var(--card);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
   --color-blue: var(--blue);
   --color-blue-soft: var(--blue-soft);
+
   --color-green: var(--green);
   --color-green-soft: var(--green-soft);
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
+  --color-amber-line: var(--amber-line);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
   --color-divar: var(--divar);
   --color-bama: var(--bama);
   --color-sheypoor: var(--sheypoor);
+
+  --color-sketch-paper: var(--sketch-paper);
+  --color-sketch-ink: var(--sketch-ink);
+  --color-sketch-border: var(--sketch-border);
+  --color-sketch-shadow: var(--sketch-shadow);
+  --color-sketch-callout: var(--sketch-callout);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
   --font-sans: var(--font-yekan-bakh), Tahoma, "Segoe UI", sans-serif;
 }
 

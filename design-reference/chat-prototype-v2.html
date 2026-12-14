@@ -10,21 +10,28 @@
   :root {
     --ink: #0F1B2D;
     --muted: #5E6A7D;
-    --line: #E2E6ED;
     --paper: #F3F5F8;
+    --paper-subtle: #EAEEF5;
     --card: #FFFFFF;
+    --line: #E2E6ED;
+    --line-strong: #C4CEDF;
     --blue: #2348E8;
     --blue-soft: #E9EEFF;
     --green: #0E9384;
     --green-soft: #E3F5F2;
     --amber: #C97A06;
     --amber-soft: #FDF1DC;
+    --amber-line: #F3D9A6;
+    --danger: #C8322B;
+    --danger-soft: #FDECEB;
     --divar: #C4302B;
     --bama: #2348E8;
     --sheypoor: #7A3FE0;
     --sketch-paper: #F7F5EE;
     --sketch-ink: #1D2430;
+    --sketch-border: #D8D3C5;
     --sketch-shadow: #41538F;
+    --sketch-callout: #FFF8E3;
     --ease: cubic-bezier(.2, .85, .25, 1);
     --spring: cubic-bezier(.34, 1.56, .64, 1);
     --r-sm: 12px;
@@ -112,7 +119,7 @@
     cursor: pointer;
     transition: transform .15s var(--ease), border-color .2s, background .2s, color .2s;
   }
-  .hdr-btn:hover { border-color: #C4CEDF; background: #FAFBFD; }
+  .hdr-btn:hover { border-color: var(--line-strong); background: var(--paper); }
   .hdr-btn:active { transform: scale(.97); }
   .hdr-btn.accent {
     background: var(--blue-soft);
@@ -197,7 +204,7 @@
   .cf-card {
     position: relative;
     background: var(--sketch-paper);
-    border: 1.5px solid #D8D3C5;
+    border: 1.5px solid var(--sketch-border);
     border-radius: var(--r-lg);
     overflow: hidden;
     box-shadow: 0 18px 40px -28px rgba(15, 27, 45, .35);
@@ -230,7 +237,7 @@
     justify-content: space-between;
     gap: 6px;
     padding: 9px 12px;
-    border-top: 1px solid #E3DDD0;
+    border-top: 1px solid var(--sketch-border);
     background: rgba(255, 255, 255, .74);
   }
   .cf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -284,7 +291,7 @@
     padding: 4px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, .92);
-    border: 1px solid #DCD6C7;
+    border: 1px solid var(--sketch-border);
     font-size: 11.5px;
     font-weight: 700;
     color: var(--ink);
@@ -297,7 +304,7 @@
     max-width: 240px;
     padding: 5px 10px;
     border-radius: 10px;
-    background: #FFF2C2;
+    background: var(--sketch-callout);
     border: 1.25px solid var(--sketch-ink);
     color: var(--sketch-ink);
     font-size: 11.5px;
@@ -320,7 +327,7 @@
     background: rgba(247, 245, 238, .88);
     padding: 3px 8px;
     border-radius: 999px;
-    border: 1px solid #DFD9CA;
+    border: 1px solid var(--sketch-border);
     pointer-events: none;
   }
 
@@ -391,7 +398,7 @@
   }
   .tile:hover {
     transform: translateY(-2px);
-    border-color: #C3CFE4;
+    border-color: var(--line-strong);
     box-shadow: 0 12px 24px -20px rgba(15, 27, 45, .38);
   }
   .tile:active { transform: scale(.98); }
@@ -445,7 +452,7 @@
     position: relative;
     height: 44px;
     border-radius: var(--r-sm);
-    background: #EAEEF5;
+    background: var(--paper-subtle);
     overflow: hidden;
   }
   .lane {
@@ -550,7 +557,7 @@
   }
   .car:hover {
     transform: translateY(-3px);
-    border-color: #CBD5E5;
+    border-color: var(--line-strong);
     box-shadow: 0 16px 32px -22px rgba(15, 27, 45, .38);
   }
   .car .photo {
@@ -2175,7 +2182,7 @@ async function replyCompare(el) {
     ' تمیزترین خریده — بی‌رنگ و نزدیک میانگین بازار. آگهی شیپور ۵٪ ارزون‌تره ولی گلگیر عقب و کاپوتش رنگ داره و کارکردش بالاتره.'
   ]);
   el.insertAdjacentHTML('beforeend', `
-    <div class="chip mt-2" style="background:var(--amber-soft);border-color:#F3D9A6;color:var(--amber)">
+    <div class="chip mt-2" style="background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber)">
       ${ICONS.alert}
       <span>قیمت شیپور غیرعادی پایینه — قبل از بیعانه، کارشناسی رنگ و دیاگ بگیر</span>
     </div>`);
