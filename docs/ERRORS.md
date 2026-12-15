@@ -21,6 +21,26 @@ Newest entries on top. If a lesson repeats, propose promoting it to a rule in `A
 
 <!-- Add entries below this line -->
 
+### E-003 — Switching chats or starting a new chat mid-stream dropped the user's prompt
+- **Date:** 2026-12-15
+- **Area:** chat
+- **Found by:** code review (`@reviewer`, Claude Opus)
+- **Symptom:** Clicking «گفتگوی جدید» or selecting another sidebar session while an assistant reply was pending/streaming discarded the in-flight user message; brand-new chats vanished from the sidebar completely.
+- **Root cause:** `useChatShell` kept new/in-flight turns only in transient `liveSession` state and did not call `repo.save` until the stream finished or threw, while `startNewChat`/`selectSession` bumped `runIdRef` and cleared `liveSession`.
+- **Fix:** Persist `baseSession` (with the user turn, without the streaming placeholder) to `ChatHistoryRepository` immediately at send start, track in-flight partial text in `activeStreamRef` so mid-stream switches save partial replies with `status: "error"`, and guard `sendMessage` with a synchronous `busyRef` against same-tick double submits (`src/features/chat/hooks/useChatShell.ts`, `src/features/chat/lib/sessionHelpers.ts`).
+- **Prevention:** Added deferred-responder B1 regression tests (pre-token switch + mid-stream partial abort) and same-tick double-submit tests in `src/features/chat/components/ChatShell.test.tsx`.
+- **Related:** FR-3, FR-4, `docs/features/chat-shell.md`, `src/features/chat/hooks/useChatShell.ts`
+
+### E-002 — Tailwind CSS v4 unlayered base rules and conflicting display classes on `Button`
+- **Date:** 2026-12-15
+- **Area:** chat / styling
+- **Found by:** browser QA (Gemini / Antigravity)
+- **Symptom:** (1) On 360 px mobile, both the mobile hamburger and desktop sidebar-collapse button rendered side-by-side in `Topbar`, squeezing «خودروچی» into an ellipsis. (2) Focusing `ChatComposer`'s inner `<input>` drew a sharp rectangular focus outline inside the outer rounded pill ring.
+- **Root cause:** (1) Without `tailwind-merge`, passing `className="hidden lg:inline-flex"` onto `Button` (whose base class includes `inline-flex`) lost to `.inline-flex` in CSS order. (2) Unlayered `:where(...):focus-visible` in `src/app/globals.css` had higher cascade priority than Tailwind v4's `@layer utilities` (`focus-visible:outline-none`).
+- **Fix:** Wrapped responsive `Button` toggles in dedicated visibility wrappers (`<div className="lg:hidden">` / `<div className="hidden lg:block">`), added `shrink-0` to `size="icon"` buttons, and moved base `body` and `:focus-visible` rules inside `@layer base` in `src/app/globals.css`.
+- **Prevention:** Always place global element resets/focus styles inside `@layer base` in Tailwind v4, and avoid overriding a primitive's base `display` utility via `className` when `tailwind-merge` is not used.
+- **Related:** FR-1, FR-6, `docs/features/chat-shell.md`, `src/app/globals.css`, `src/features/chat/components/Topbar.tsx`
+
 ### E-001 — Vitest fails to resolve `import "server-only"` when package is not installed
 - **Date:** 2026-12-15
 - **Area:** tooling

@@ -9,7 +9,8 @@ export type BadgeTone =
   | "danger"
   | "divar"
   | "bama"
-  | "sheypoor";
+  | "sheypoor"
+  | "khodro45";
 
 export type BadgeVariant = "soft" | "solid";
 
@@ -29,6 +30,7 @@ const SOFT_CLASSES: Record<BadgeTone, string> = {
   divar: "bg-danger-soft text-divar border border-divar/20",
   bama: "bg-blue-soft text-bama border border-bama/20",
   sheypoor: "bg-paper-subtle text-sheypoor border border-sheypoor/25",
+  khodro45: "bg-amber-soft text-khodro45 border border-khodro45/20",
 };
 
 const SOLID_CLASSES: Record<BadgeTone, string> = {
@@ -40,6 +42,7 @@ const SOLID_CLASSES: Record<BadgeTone, string> = {
   divar: "bg-divar text-card border border-divar",
   bama: "bg-bama text-card border border-bama",
   sheypoor: "bg-sheypoor text-card border border-sheypoor",
+  khodro45: "bg-khodro45 text-card border border-khodro45",
 };
 
 const DOT_CLASSES: Record<BadgeTone, string> = {
@@ -51,9 +54,15 @@ const DOT_CLASSES: Record<BadgeTone, string> = {
   divar: "bg-divar",
   bama: "bg-bama",
   sheypoor: "bg-sheypoor",
+  khodro45: "bg-khodro45",
 };
 
-const PLATFORM_TONES = new Set<BadgeTone>(["divar", "bama", "sheypoor"]);
+const PLATFORM_TONES = new Set<BadgeTone>([
+  "divar",
+  "bama",
+  "sheypoor",
+  "khodro45",
+]);
 
 export function Badge({
   tone = "neutral",

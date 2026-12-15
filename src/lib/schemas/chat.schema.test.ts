@@ -18,11 +18,17 @@ describe("chatRequestSchema", () => {
     });
   });
 
-  it("rejects empty messages and messages longer than MAX_USER_MESSAGE_LENGTH", () => {
+  it("accepts messages up to 500 characters and rejects empty or longer messages", () => {
+    expect(MAX_USER_MESSAGE_LENGTH).toBe(500);
     expect(chatRequestSchema.safeParse({ message: "   " }).success).toBe(false);
     expect(
       chatRequestSchema.safeParse({
-        message: "الف".repeat(MAX_USER_MESSAGE_LENGTH + 1),
+        message: "ا".repeat(MAX_USER_MESSAGE_LENGTH),
+      }).success,
+    ).toBe(true);
+    expect(
+      chatRequestSchema.safeParse({
+        message: "ا".repeat(MAX_USER_MESSAGE_LENGTH + 1),
       }).success,
     ).toBe(false);
   });

@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M0 — Foundation ✅ · next: **M1 — Chat shell**
+- **Milestone:** M1 — Chat shell ✅ · next: **M2 — Data + search**
 - **Last updated:** 2026-12-15
 
 ## In progress
 
-- Zod boundary contracts (`src/lib/schemas/car.schema.ts`, `chat.schema.ts`), server-only LLM `intentSchema` (`src/server/schemas/intent.schema.ts`), and Zod-validated `ChatHistoryRepository` (`src/data/repositories/chatHistory.ts`) — verified (37 tests, typecheck, lint, build) and ready for owner review/commit on `develop`.
+- Batch 2 (M1 — Chat Shell organisms on `/`, `useSyncExternalStore` history sync, `AnimatePresence` hero exit + FLIP glide, auto-growing multiline composer with 500-char limit, unified hamburger `Topbar`, 4th platform **خودرو ۴۵** (`khodro45`), WCAG 2.4.3 mobile drawer, `docs/features/chat-shell.md`) — verified (77 tests, typecheck, lint, build) and ready for owner approval/commit on `develop`.
 
 ## Next up
 
-1. Approve and commit Zod contracts & `ChatHistoryRepository` on `develop`.
-2. Build Batch 2 (M1 — Chat Shell organisms with centered empty-screen layout, Option A) wired to `LocalStorageChatHistoryRepository`.
-3. Install Playwright + `@axe-core/playwright` (`test:e2e`) when M1 flows are ready for E2E verification.
+1. Approve and commit Batch 2 (M1 — Chat Shell) on `develop`.
+2. Start **M2 — Data + search** (`src/data/cars.json` ≥ 150 realistic Persian listings, `src/lib/price/` Persian number/price normalizer + formatter, `src/lib/filters/`, and `src/features/search/` organisms: RoadTracker, FilterChipBar, BodyPaintMap, CarCard).
+3. Install Playwright + `@axe-core/playwright` (`test:e2e`) for automated E2E & axe checks across M1/M2 flows.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/`.
 
 ## Blockers / open questions
@@ -33,3 +33,6 @@
 | 2026-12-14 | Gemini / Antigravity | Formalized complete semantic palette & radius/motion tokens across `src/app/globals.css`, `design-reference/README.md`, and `design-reference/chat-prototype-v2.html`; created interactive `design-reference/palette.html` swatch & live WCAG contrast playground. |
 | 2026-12-14 | Gemini / Antigravity | Installed Vitest 5 + React Testing Library (`jsdom@26`, `@types/node@22`), added `typecheck`/`test` scripts, built Atomic UI Batch 1 (`src/components/ui/atoms/` & `molecules/`), `/ui-kit` preview route, and `docs/features/ui-system.md`; verified 19 tests, typecheck, lint, build, and browser QA at 1440px & 360px. |
 | 2026-12-15 | Gemini / Antigravity | Built Zod v4 boundary contracts (`src/lib/schemas/car.schema.ts`, `chat.schema.ts`), server-only `intentSchema` with JSON Schema export (`src/server/schemas/intent.schema.ts`), and Zod-validated `LocalStorageChatHistoryRepository`; verified 37 tests, typecheck, lint, and build. |
+| 2026-12-15 | Gemini / Antigravity | Built Batch 2 / M1 Chat Shell (`src/features/chat/*`, `src/app/page.tsx`) with centered empty landing screen, `useSyncExternalStore` history sync, FLIP glide, mock streaming, and inline error retry; verified 42 tests, typecheck, lint, build, and live browser QA at 360 px & 1440 px (fixed mobile topbar button overlap & Tailwind v4 `@layer base` focus ring). |
+| 2026-12-15 | Gemini / Antigravity | Resolved all Batch 2 review findings (B1 + S1–S10 + N1–N9): immediate user-turn save + aborted partial `status: "error"`, `busyRef` guard, extracted `src/lib/motion.ts` / `historyStore` / `sessionHelpers` / `SessionListItem` / `useDialogFocusTrap`, wired `AnimatePresence` hero exit, fixed screen-reader live region & smart streaming autoscroll, restored post-busy/post-delete focus, and expanded test suite to 72 tests (19 files). Verified test, typecheck, lint, and build. |
+| 2026-12-15 | Gemini / Antigravity | Upgraded `ChatComposer` to auto-growing multiline `<textarea>` (`500` chars, `Enter` submit / `Shift+Enter` newline, `160 px` max height with scroll), unified `Topbar` hamburger (`Menu`) on mobile & desktop, and added **خودرو ۴۵** (`khodro45`, `#C2410C`) across CSS tokens, `design-reference/palette.html` & `README.md`, Zod schemas, `Badge`, `/ui-kit`, chat UI, and PRD/feature docs. Verified 77 tests (19 files), typecheck, lint, and build. |

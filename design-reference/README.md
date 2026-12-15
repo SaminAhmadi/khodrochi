@@ -16,7 +16,7 @@ Approved UI direction (Dec 2026). Use this folder as the visual source of truth 
 1. **Empty chat room**: greeting + centered input (typewriter placeholder) + suggestion tiles.
 2. **On send**: hero fades out, the input glides from center to bottom (FLIP animation), chat opens.
 3. **AI picks an intent** (in the real app: LLM returns `{ intent }`, validated with Zod):
-   - `search`: road tracker (car drives past Divar / Bama / Sheypoor stations), streamed text, removable filter chips, car cards.
+   - `search`: road tracker (car drives past Divar / Bama / Sheypoor / Khodro45 stations), streamed text, removable filter chips, car cards.
    - `compare`: one shared price track with a market-average marker + deal-score rings + streamed verdict + caution chip.
    - `qa`: streamed answer + follow-up chip.
    - `off_topic`: friendly guardrail card with U-turn steering wheel + suggestions.
@@ -36,7 +36,7 @@ Synced 1:1 with `src/app/globals.css` (`:root` + `@theme inline`) and previewabl
 | **Status** | `--green` / `--green-soft` | `#0E9384` / `#E3F5F2` | Original paint (*بی‌رنگ*), good deal, verified |
 | | `--amber` / `--amber-soft` / `--amber-line` | `#C97A06` / `#FDF1DC` / `#F3D9A6` | Painted panels (*رنگ‌شدگی*), caution chips |
 | | `--danger` / `--danger-soft` | `#C8322B` / `#FDECEB` | API/network errors, retry states |
-| **Sources** | `--divar` / `--bama` / `--sheypoor` | `#C4302B` / `#2348E8` / `#7A3FE0` | Classifieds source badges & road stations |
+| **Sources** | `--divar` / `--bama` / `--sheypoor` / `--khodro45` | `#C4302B` / `#2348E8` / `#7A3FE0` / `#C2410C` | Classifieds source badges & road stations |
 | **3D Studio** | `--sketch-paper` / `--sketch-ink` | `#F7F5EE` / `#1D2430` | Warm Colorfigures turntable canvas / hand-inked strokes |
 | | `--sketch-border` / `--sketch-shadow` / `--sketch-callout` | `#D8D3C5` / `#41538F` / `#FFF8E3` | Warm card border / flat blue shadow / callout pills |
 
@@ -56,7 +56,7 @@ Synced 1:1 with `src/app/globals.css` (`:root` + `@theme inline`) and previewabl
 
 ## Notes for implementation
 
-- Phase 1 data: `cars.json` with a `source` field (`divar` | `bama` | `sheypoor`) to simulate multiple platforms. No scraping.
+- Phase 1 data: `cars.json` with a `source` field (`divar` | `bama` | `sheypoor` | `khodro45`) to simulate multiple platforms. No scraping.
 - Removing a filter chip re-filters on the client. No extra LLM call.
 - Never render raw user or LLM text as HTML.
 - Planned animation library: Framer Motion.

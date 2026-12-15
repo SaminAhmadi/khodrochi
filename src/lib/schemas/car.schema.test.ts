@@ -31,6 +31,11 @@ describe("carSchema", () => {
     expect(result.success).toBe(true);
   });
 
+  it("accepts a valid khodro45 car listing", () => {
+    const result = carSchema.safeParse({ ...VALID_CAR, source: "khodro45" });
+    expect(result.success).toBe(true);
+  });
+
   it("rejects Gregorian years outside the Shamsi range", () => {
     const result = carSchema.safeParse({ ...VALID_CAR, year: 2024 });
     expect(result.success).toBe(false);

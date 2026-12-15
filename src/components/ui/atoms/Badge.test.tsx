@@ -8,6 +8,13 @@ describe("Badge", () => {
     expect(screen.getByText("دیوار")).toBeInTheDocument();
   });
 
+  it("renders khodro45 platform badge with solid platform styling by default", () => {
+    render(<Badge tone="khodro45">خودرو ۴۵</Badge>);
+    const badge = screen.getByText("خودرو ۴۵");
+    expect(badge).toBeInTheDocument();
+    expect(badge.className).toContain("bg-khodro45");
+  });
+
   it("renders an optional status dot without exposing it to screen readers", () => {
     const { container } = render(
       <Badge tone="green" dot>

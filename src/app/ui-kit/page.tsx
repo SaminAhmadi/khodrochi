@@ -43,6 +43,7 @@ export default function UiKitPage() {
             <Badge tone="divar">دیوار</Badge>
             <Badge tone="bama">باما</Badge>
             <Badge tone="sheypoor">شیپور</Badge>
+            <Badge tone="khodro45">خودرو ۴۵</Badge>
             <Badge tone="green" icon={<Check className="h-3 w-3" />}>
               بی‌رنگ • ۶۰ میلیون زیر بودجه
             </Badge>

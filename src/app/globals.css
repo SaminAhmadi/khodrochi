@@ -27,6 +27,7 @@
   --divar: #c4302b;
   --bama: #2348e8;
   --sheypoor: #7a3fe0;
+  --khodro45: #c2410c;
 
   /* 3D Colorfigures studio */
   --sketch-paper: #f7f5ee;
@@ -66,6 +67,7 @@
   --color-divar: var(--divar);
   --color-bama: var(--bama);
   --color-sheypoor: var(--sheypoor);
+  --color-khodro45: var(--khodro45);
 
   --color-sketch-paper: var(--sketch-paper);
   --color-sketch-ink: var(--sketch-ink);
@@ -101,21 +103,56 @@
     var(--divar),
     var(--bama),
     var(--sheypoor),
+    var(--khodro45),
     var(--green),
     var(--divar)
   );
   animation: khodrochi-spin 2s linear infinite;
 }
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-sans);
+/* Quiet architectural lane-line texture from approved v2 design reference */
+.khodrochi-lane-bg {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 56px,
+      color-mix(in srgb, var(--ink) 3%, transparent) 56px 57px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--card) 65%, transparent) 0%,
+      transparent 240px
+    );
 }
 
-:where(button, a, input, textarea, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+@keyframes khodrochi-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.khodrochi-stream-cursor::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--blue);
+  margin-inline-start: 4px;
+  vertical-align: -2px;
+  animation: khodrochi-blink 1s steps(2) infinite;
+}
+
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  :where(button, a, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

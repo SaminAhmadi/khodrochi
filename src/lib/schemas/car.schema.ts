@@ -3,7 +3,12 @@ import { z } from "zod";
 /**
  * Classifieds sources supported in Phase 1 mock data (PRD §7.1).
  */
-export const carSourceSchema = z.enum(["divar", "bama", "sheypoor"]);
+export const carSourceSchema = z.enum([
+  "divar",
+  "bama",
+  "sheypoor",
+  "khodro45",
+]);
 export type CarSource = z.infer<typeof carSourceSchema>;
 
 export const gearboxSchema = z.enum(["manual", "automatic"]);

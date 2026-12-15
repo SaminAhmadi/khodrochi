@@ -22,7 +22,7 @@ Provide a clean, feature-agnostic atomic component library (`atoms/` and `molecu
 - `src/app/globals.css` — Added `@property --ang` / `@keyframes khodrochi-spin` (`.khodrochi-busy-ring`), exposed easing tokens in `@theme inline`, base `:focus-visible` outline, and `prefers-reduced-motion` safety rules. Removed unused stale `src/ui/globals.css`.
 - `src/lib/cn.ts` (+ `cn.test.ts`) — Zero-dependency className joiner.
 - `src/lib/format/persian.ts` (+ `persian.test.ts`) — `toPersianDigits` helper.
-- `src/components/ui/atoms/` — `Button` (+ test), `Badge` (+ test), `Chip` (+ test), `Card`, `Avatar` (`BrandMark`, `AccountPlaceholder`), `Skeleton`, `DealScoreRing` (+ test).
+- `src/components/ui/atoms/` — `Button` (+ test, React 19 `ComponentPropsWithRef`), `Badge` (+ test, includes `divar`/`bama`/`sheypoor`/`khodro45` solid platform tones), `Chip` (+ test), `Card`, `Avatar` (`BrandMark`, `AccountPlaceholder`), `Skeleton`, `DealScoreRing` (+ test).
 - `src/components/ui/molecules/` — `BusyRing`, `SuggestionTile`, `TelemetryBox`, `StateCard`, `ModalSheet` (+ `molecules.test.tsx`).
 - `src/app/ui-kit/page.tsx`, `src/app/ui-kit/UiKitPlayground.tsx` — Live Persian RTL visual & interactive showcase for all atoms and molecules.
 
@@ -43,3 +43,4 @@ Provide a clean, feature-agnostic atomic component library (`atoms/` and `molecu
 | Date | Change | Agent |
 | :--- | :--- | :--- |
 | 2026-12-14 | Configured Vitest 5 + Testing Library; built Batch 1 atoms (7) and molecules (5) with 19 tests and `/ui-kit` preview route. | Gemini / Antigravity |
+| 2026-12-15 | Added `khodro45` platform token (`#C2410C`), `Badge` tone, `/ui-kit` badge preview, and React 19 ref forwarding on `Button`. | Gemini / Antigravity |

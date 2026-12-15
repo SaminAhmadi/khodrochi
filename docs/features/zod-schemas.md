@@ -20,8 +20,8 @@ Establish schema-driven runtime validation and single-source TypeScript types (`
 
 ## Files
 
-- `src/lib/schemas/car.schema.ts` (+ `car.schema.test.ts`) — `carSchema`, `searchFiltersSchema`, Shamsi year bounds, body panel enums.
-- `src/lib/schemas/chat.schema.ts` (+ `chat.schema.test.ts`) — `chatMessageSchema`, `chatSessionSchema`, `chatRequestSchema`.
+- `src/lib/schemas/car.schema.ts` (+ `car.schema.test.ts`) — `carSchema`, `carSourceSchema` (`divar` | `bama` | `sheypoor` | `khodro45`), `searchFiltersSchema`, Shamsi year bounds, body panel enums.
+- `src/lib/schemas/chat.schema.ts` (+ `chat.schema.test.ts`) — `chatMessageSchema`, `chatSessionSchema`, `chatRequestSchema` (`MAX_USER_MESSAGE_LENGTH = 500`).
 - `src/server/schemas/intent.schema.ts` (+ `intent.schema.test.ts`) — server-only `intentSchema`, `parseIntentOutput`, `createFallbackQaIntent`, `getIntentJsonSchema`.
 - `src/data/repositories/chatHistory.ts` (+ `chatHistory.test.ts`) — `ChatHistoryRepository` interface and `LocalStorageChatHistoryRepository`.
 - `vitest.config.mts` — virtual `"server-only"` resolver for Vitest static import analysis.
@@ -42,3 +42,4 @@ Establish schema-driven runtime validation and single-source TypeScript types (`
 | Date | Change | Agent |
 | :--- | :--- | :--- |
 | 2026-12-15 | Added shared car/chat Zod schemas, server-only LLM intent schema with Zod v4 JSON Schema export, and Zod-validated `ChatHistoryRepository` with 18 unit tests. | Gemini / Antigravity |
+| 2026-12-15 | Added `khodro45` as the 4th platform in `carSourceSchema` and raised `MAX_USER_MESSAGE_LENGTH` from 200 to 500 for multiline chat input. | Gemini / Antigravity |

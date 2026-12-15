@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -11,7 +11,7 @@ export type ButtonVariant =
 
 export type ButtonSize = "sm" | "md" | "icon";
 
-export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+export type ButtonProps = ComponentPropsWithRef<"button"> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
@@ -35,7 +35,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   sm: "min-h-9 px-3 text-xs gap-1.5 rounded-sm",
   md: "min-h-11 px-4 text-sm gap-2 rounded-sm",
-  icon: "h-11 w-11 p-0 rounded-sm",
+  icon: "h-11 w-11 shrink-0 p-0 rounded-sm",
 };
 
 export function Button({

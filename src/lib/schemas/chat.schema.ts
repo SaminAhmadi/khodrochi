@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { searchFiltersSchema } from "./car.schema";
 
-export const MAX_USER_MESSAGE_LENGTH = 200;
+export const MAX_USER_MESSAGE_LENGTH = 500;
 export const MAX_HISTORY_TURNS = 10;
 
 export const intentKindSchema = z.enum([
