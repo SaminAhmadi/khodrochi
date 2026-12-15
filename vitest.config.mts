@@ -1,9 +1,30 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig, type Plugin } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
 
+/**
+ * Next.js 16 resolves `import "server-only"` internally at build time without requiring
+ * the npm package; provide a virtual no-op module so Vitest can analyze and test server modules.
+ */
+function serverOnlyMockPlugin(): Plugin {
+  const virtualId = "\0server-only";
+  return {
+    name: "khodrochi-mock-server-only",
+    resolveId(id) {
+      if (id === "server-only") {
+        return virtualId;
+      }
+    },
+    load(id) {
+      if (id === virtualId) {
+        return "export {};";
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [tsconfigPaths(), react()],
+  plugins: [serverOnlyMockPlugin(), tsconfigPaths(), react()],
   test: {
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
