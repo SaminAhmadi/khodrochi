@@ -10,11 +10,11 @@
 
 ## In progress
 
-- Batch 2 (M1 — Chat Shell organisms on `/`, `useSyncExternalStore` history sync, `AnimatePresence` hero exit + FLIP glide, auto-growing multiline composer with 500-char limit, unified hamburger `Topbar`, 4th platform **خودرو ۴۵** (`khodro45`), WCAG 2.4.3 mobile drawer, `docs/features/chat-shell.md`) — verified (77 tests, typecheck, lint, build) and ready for owner approval/commit on `develop`.
+- Brand identity update (**فرمان گفتگو / Steering-Chat Copilot** SVG logo in `BrandMark`, `src/app/icon.svg`, `public/logo.svg`, `Avatar.test.tsx`, boilerplate `favicon.ico` removed) — verified (`typecheck`, `lint`, 81 tests across 20 files, `next build`, and live browser QA at `360px` & `1440px`) and ready for owner approval/commit on `develop`.
 
 ## Next up
 
-1. Approve and commit Batch 2 (M1 — Chat Shell) on `develop`.
+1. Approve and commit the **فرمان گفتگو** brand mark & app icon changes on `develop`.
 2. Start **M2 — Data + search** (`src/data/cars.json` ≥ 150 realistic Persian listings, `src/lib/price/` Persian number/price normalizer + formatter, `src/lib/filters/`, and `src/features/search/` organisms: RoadTracker, FilterChipBar, BodyPaintMap, CarCard).
 3. Install Playwright + `@axe-core/playwright` (`test:e2e`) for automated E2E & axe checks across M1/M2 flows.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/`.
@@ -36,3 +36,4 @@
 | 2026-12-15 | Gemini / Antigravity | Built Batch 2 / M1 Chat Shell (`src/features/chat/*`, `src/app/page.tsx`) with centered empty landing screen, `useSyncExternalStore` history sync, FLIP glide, mock streaming, and inline error retry; verified 42 tests, typecheck, lint, build, and live browser QA at 360 px & 1440 px (fixed mobile topbar button overlap & Tailwind v4 `@layer base` focus ring). |
 | 2026-12-15 | Gemini / Antigravity | Resolved all Batch 2 review findings (B1 + S1–S10 + N1–N9): immediate user-turn save + aborted partial `status: "error"`, `busyRef` guard, extracted `src/lib/motion.ts` / `historyStore` / `sessionHelpers` / `SessionListItem` / `useDialogFocusTrap`, wired `AnimatePresence` hero exit, fixed screen-reader live region & smart streaming autoscroll, restored post-busy/post-delete focus, and expanded test suite to 72 tests (19 files). Verified test, typecheck, lint, and build. |
 | 2026-12-15 | Gemini / Antigravity | Upgraded `ChatComposer` to auto-growing multiline `<textarea>` (`500` chars, `Enter` submit / `Shift+Enter` newline, `160 px` max height with scroll), unified `Topbar` hamburger (`Menu`) on mobile & desktop, and added **خودرو ۴۵** (`khodro45`, `#C2410C`) across CSS tokens, `design-reference/palette.html` & `README.md`, Zod schemas, `Badge`, `/ui-kit`, chat UI, and PRD/feature docs. Verified 77 tests (19 files), typecheck, lint, and build. |
+| 2026-12-15 | Gemini / Antigravity | Designed and implemented the approved **فرمان گفتگو** (Steering-Chat Copilot) SVG brand mark across `BrandMark` (`Avatar.tsx` + `Avatar.test.tsx`), `src/app/icon.svg` (removing boilerplate `favicon.ico`), and `public/logo.svg`; verified `typecheck`, `lint`, 81 tests (20 files), `next build`, and live browser QA at `360px` & `1440px`. |

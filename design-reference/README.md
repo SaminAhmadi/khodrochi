@@ -45,6 +45,7 @@ Synced 1:1 with `src/app/globals.css` (`:root` + `@theme inline`) and previewabl
 - **Radii:** `--radius-sm` `12px` (buttons/chips) · `--radius-md` `18px` (cards) · `--radius-lg` `22px` (composer/modals).
 - **Easing:** `--ease-glide` `cubic-bezier(.2,.85,.25,1)` for glides, `--ease-spring` `cubic-bezier(.34,1.56,.64,1)` for spring pops.
 - **Motion rule:** respect `prefers-reduced-motion`. Animation should show progress or a state change, not decorate.
+- **Brand mark («فرمان گفتگو» — Steering-Chat Copilot):** `48×48` geometric vector mark combining a 3-spoke steering wheel with Khodrochi's signature single sharp chat-bubble corner (`rounded-es-[6px]` DNA), rendered in `currentColor` inside the `--blue` (`#2348E8`) rounded squircle (`BrandMark` in `src/components/ui/atoms/Avatar.tsx`, app icon in `src/app/icon.svg`, standalone asset in `public/logo.svg`).
 
 ## Signature components
 
