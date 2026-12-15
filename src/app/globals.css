@@ -77,11 +77,53 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
 
+  --ease-glide: var(--ease-glide);
+  --ease-spring: var(--ease-spring);
+
   --font-sans: var(--font-yekan-bakh), Tahoma, "Segoe UI", sans-serif;
+}
+
+@property --ang {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes khodrochi-spin {
+  to {
+    --ang: 360deg;
+  }
+}
+
+.khodrochi-busy-ring {
+  background: conic-gradient(
+    from var(--ang),
+    var(--divar),
+    var(--bama),
+    var(--sheypoor),
+    var(--green),
+    var(--divar)
+  );
+  animation: khodrochi-spin 2s linear infinite;
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
+}
+
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
