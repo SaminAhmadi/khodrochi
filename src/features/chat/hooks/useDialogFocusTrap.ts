@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 
 const FOCUSABLE_SELECTOR = [
   "button:not([disabled])",
@@ -15,6 +15,7 @@ export type UseDialogFocusTrapOptions = {
   open: boolean;
   containerRef: RefObject<HTMLElement | null>;
   onClose: () => void;
+  paused?: boolean;
   restoreFocusRef?: RefObject<HTMLElement | null>;
   shouldRestoreFocusRef?: RefObject<boolean>;
 };
@@ -62,9 +63,16 @@ export function useDialogFocusTrap({
   open,
   containerRef,
   onClose,
+  paused = false,
   restoreFocusRef,
   shouldRestoreFocusRef,
 }: UseDialogFocusTrapOptions): void {
+  const pausedRef = useRef(paused);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
   useEffect(() => {
     if (!open) return;
 
@@ -79,6 +87,7 @@ export function useDialogFocusTrap({
     getFocusableElements(containerRef.current)[0]?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (pausedRef.current) return;
       if (event.key === "Escape") {
         event.preventDefault();
         onClose();

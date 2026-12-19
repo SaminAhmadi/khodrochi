@@ -1,13 +1,20 @@
 "use client";
 
-import { useRef, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { MessageSquare, Plus, X } from "lucide-react";
 import { Badge } from "@/components/ui/atoms/Badge";
 import { Button } from "@/components/ui/atoms/Button";
+import { DeleteAlert } from "@/components/ui/molecules/DeleteAlert";
 import { toPersianDigits } from "@/lib/format/persian";
 import type { ChatSession } from "@/lib/schemas/chat.schema";
 import { useDialogFocusTrap } from "../hooks/useDialogFocusTrap";
 import { SessionListItem } from "./SessionListItem";
+
+type PendingDelete = {
+  id: string;
+  title: string;
+  isMobile: boolean;
+};
 
 export type ChatSidebarProps = {
   sessions: ChatSession[];
@@ -153,10 +160,19 @@ export function ChatSidebar({
   const mobileNewChatRef = useRef<HTMLButtonElement | null>(null);
   const shouldRestoreFocusRef = useRef(true);
 
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+
+  const isDeleteAlertOpen =
+    deleteAlertOpen &&
+    pendingDelete !== null &&
+    sessions.some((item) => item.id === pendingDelete.id);
+
   useDialogFocusTrap({
     open: mobileOpen,
     containerRef: mobileDrawerRef,
     onClose: onCloseMobile,
+    paused: isDeleteAlertOpen,
     restoreFocusRef: mobileTriggerRef,
     shouldRestoreFocusRef,
   });
@@ -173,7 +189,22 @@ export function ChatSidebar({
     onSelectSession(id);
   }
 
-  function handleDelete(id: string, isMobile: boolean) {
+  function requestDelete(id: string, isMobile: boolean) {
+    const target = sessions.find((item) => item.id === id);
+    if (!target) return;
+    setPendingDelete({ id: target.id, title: target.title, isMobile });
+    setDeleteAlertOpen(true);
+  }
+
+  function handleCancelDelete() {
+    setDeleteAlertOpen(false);
+  }
+
+  function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    const { id, isMobile } = pendingDelete;
+    setDeleteAlertOpen(false);
+
     const index = sessions.findIndex((item) => item.id === id);
     const nextSessionId =
       sessions[index + 1]?.id ?? sessions[index - 1]?.id ?? null;
@@ -202,7 +233,7 @@ export function ChatSidebar({
             activeSessionId={activeSessionId}
             onNewChat={onNewChat}
             onSelectSession={onSelectSession}
-            onDeleteSession={(id) => handleDelete(id, false)}
+            onDeleteSession={(id) => requestDelete(id, false)}
             newChatButtonRef={desktopNewChatRef}
           />
         </aside>
@@ -229,13 +260,20 @@ export function ChatSidebar({
               activeSessionId={activeSessionId}
               onNewChat={handleMobileNewChat}
               onSelectSession={handleMobileSelectSession}
-              onDeleteSession={(id) => handleDelete(id, true)}
+              onDeleteSession={(id) => requestDelete(id, true)}
               onDismissMobile={onCloseMobile}
               newChatButtonRef={mobileNewChatRef}
             />
           </div>
         </div>
       )}
+
+      <DeleteAlert
+        open={isDeleteAlertOpen}
+        itemLabel={pendingDelete?.title}
+        onCancel={handleCancelDelete}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   );
 }

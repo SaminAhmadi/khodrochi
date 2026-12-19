@@ -44,4 +44,20 @@ describe("Button", () => {
       "true",
     );
   });
+
+  it("renders the destructive danger variant as an enabled button", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    render(
+      <Button variant="danger" onClick={onClick}>
+        حذف گفتگو
+      </Button>,
+    );
+
+    const button = screen.getByRole("button", { name: "حذف گفتگو" });
+    expect(button).toBeEnabled();
+    await user.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

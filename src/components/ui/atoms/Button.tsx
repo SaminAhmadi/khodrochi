@@ -7,6 +7,7 @@ export type ButtonVariant =
   | "secondary"
   | "accent"
   | "ghost"
+  | "danger"
   | "sketch";
 
 export type ButtonSize = "sm" | "md" | "icon";
@@ -28,6 +29,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
     "bg-blue-soft text-blue border border-blue/20 hover:bg-blue hover:text-card hover:border-blue",
   ghost:
     "bg-transparent text-ink border border-transparent hover:bg-paper-subtle",
+  danger:
+    "bg-danger text-card border border-danger hover:bg-[color-mix(in_srgb,var(--danger)_84%,var(--ink))] hover:border-[color-mix(in_srgb,var(--danger)_84%,var(--ink))]",
   sketch:
     "rounded-full bg-sketch-paper text-sketch-ink border border-sketch-ink hover:bg-paper-subtle aria-pressed:bg-sketch-ink aria-pressed:text-card",
 };

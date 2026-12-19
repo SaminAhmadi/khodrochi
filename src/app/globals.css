@@ -142,6 +142,62 @@
   animation: khodrochi-blink 1s steps(2) infinite;
 }
 
+/* Native top-layer modal dialog (scroll containment + discrete transitions) */
+.khodrochi-dialog {
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-glide);
+  transition-behavior: allow-discrete;
+}
+
+.khodrochi-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.khodrochi-dialog[open] {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .khodrochi-dialog {
+    transform: scale(0.95) translateY(4px);
+  }
+
+  .khodrochi-dialog[open] {
+    transform: scale(1) translateY(0);
+
+    @starting-style {
+      transform: scale(0.95) translateY(4px);
+    }
+  }
+}
+
+.khodrochi-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: transparent;
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-glide);
+  transition-behavior: allow-discrete;
+}
+
+.khodrochi-dialog[open]::backdrop {
+  background-color: color-mix(in srgb, var(--ink) 48%, transparent);
+  backdrop-filter: blur(4px);
+
+  @starting-style {
+    background-color: transparent;
+    backdrop-filter: blur(0px);
+  }
+}
+
 @layer base {
   body {
     background: var(--paper);

@@ -12,6 +12,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Trash2,
   Wallet,
 } from "lucide-react";
 import { Badge } from "@/components/ui/atoms/Badge";
@@ -19,6 +20,7 @@ import { Button } from "@/components/ui/atoms/Button";
 import { Card } from "@/components/ui/atoms/Card";
 import { Chip } from "@/components/ui/atoms/Chip";
 import { BusyRing } from "@/components/ui/molecules/BusyRing";
+import { DeleteAlert } from "@/components/ui/molecules/DeleteAlert";
 import { ModalSheet } from "@/components/ui/molecules/ModalSheet";
 import { StateCard } from "@/components/ui/molecules/StateCard";
 import { SuggestionTile } from "@/components/ui/molecules/SuggestionTile";
@@ -92,6 +94,7 @@ export function UiKitPlayground() {
   const [filters, setFilters] = useState<FilterItem[]>(INITIAL_FILTERS);
   const [selectedPrompt, setSelectedPrompt] = useState<string>("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
 
   return (
     <div className="flex flex-col gap-6">
@@ -122,6 +125,13 @@ export function UiKitPlayground() {
             onClick={() => setModalOpen(true)}
           >
             باز کردن کارشناسی سه‌بعدی
+          </Button>
+          <Button
+            variant="danger"
+            leadingIcon={<Trash2 className="h-4 w-4" />}
+            onClick={() => setDeleteAlertOpen(true)}
+          >
+            هشدار حذف گفتگو
           </Button>
           <Button
             variant="sketch"
@@ -272,6 +282,13 @@ export function UiKitPlayground() {
           />
         </div>
       </ModalSheet>
+
+      <DeleteAlert
+        open={deleteAlertOpen}
+        itemLabel="اتومات بی‌رنگ زیر ۱ میلیارد تو تهران"
+        onCancel={() => setDeleteAlertOpen(false)}
+        onConfirm={() => setDeleteAlertOpen(false)}
+      />
     </div>
   );
 }

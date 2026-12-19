@@ -314,7 +314,7 @@ describe("ChatShell", () => {
     expect(responder).toHaveBeenCalledTimes(1);
   });
 
-  it("deletes the active session and moves focus to the composer input (S8)", async () => {
+  it("asks confirmation via DeleteAlert, deletes the active session on confirm, and moves focus to the composer (S8)", async () => {
     const user = userEvent.setup();
     const repo = createMemoryRepo();
 
@@ -334,11 +334,142 @@ describe("ChatShell", () => {
     });
     await user.click(deleteButton);
 
+    const confirmDialog = screen.getByRole("dialog", { name: "حذف این گفتگو؟" });
+    expect(confirmDialog).toHaveTextContent("«طرز تهیه قورمه‌سبزی»");
+    expect(
+      within(confirmDialog).getByRole("button", { name: "انصراف" }),
+    ).toHaveFocus();
+    expect(repo.list()).toHaveLength(1);
+
+    await user.click(
+      within(confirmDialog).getByRole("button", { name: "حذف گفتگو" }),
+    );
+
+    expect(
+      screen.queryByRole("dialog", { name: "حذف این گفتگو؟" }),
+    ).not.toBeInTheDocument();
     expect(repo.list()).toHaveLength(0);
     expect(
       screen.getByRole("heading", { name: "سلام! دنبال چه ماشینی هستی؟" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("پیام به خودروچی")).toHaveFocus();
+  });
+
+  it("keeps the chat intact and restores focus when cancelling DeleteAlert via Cancel or Escape", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepo();
+    repo.save({
+      id: "chat-keep",
+      title: "تارا اتومات سفید",
+      createdAt: "2026-12-15T10:00:00.000Z",
+      updatedAt: "2026-12-15T10:00:00.000Z",
+      messages: [
+        {
+          id: "m-keep",
+          role: "user",
+          content: "تارا اتومات سفید",
+          createdAt: "2026-12-15T10:00:00.000Z",
+          status: "complete",
+        },
+      ],
+    });
+
+    render(
+      <ChatShell shellOptions={{ repository: repo, streamDelayMs: 0 }} />,
+    );
+
+    const deleteButton = within(getDesktopSidebar()).getByRole("button", {
+      name: "حذف گفتگوی تارا اتومات سفید",
+    });
+    await user.click(deleteButton);
+
+    const confirmDialog = screen.getByRole("dialog", { name: "حذف این گفتگو؟" });
+    await user.click(
+      within(confirmDialog).getByRole("button", { name: "انصراف" }),
+    );
+
+    expect(
+      screen.queryByRole("dialog", { name: "حذف این گفتگو؟" }),
+    ).not.toBeInTheDocument();
+    expect(repo.list()).toHaveLength(1);
+    expect(deleteButton).toHaveFocus();
+
+    // Opening again and pressing Escape also keeps the chat safe.
+    await user.click(deleteButton);
+    expect(
+      screen.getByRole("dialog", { name: "حذف این گفتگو؟" }),
+    ).toBeInTheDocument();
+
+    await user.keyboard("{Escape}");
+    expect(
+      screen.queryByRole("dialog", { name: "حذف این گفتگو؟" }),
+    ).not.toBeInTheDocument();
+    expect(repo.list()).toHaveLength(1);
+    expect(deleteButton).toHaveFocus();
+  });
+
+  it("pauses mobile drawer Escape handling while DeleteAlert is open above it", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepo();
+    repo.save({
+      id: "chat-mobile",
+      title: "دنا پلاس توربو",
+      createdAt: "2026-12-15T10:00:00.000Z",
+      updatedAt: "2026-12-15T10:00:00.000Z",
+      messages: [
+        {
+          id: "m-mobile",
+          role: "user",
+          content: "دنا پلاس توربو",
+          createdAt: "2026-12-15T10:00:00.000Z",
+          status: "complete",
+        },
+      ],
+    });
+
+    render(
+      <ChatShell shellOptions={{ repository: repo, streamDelayMs: 0 }} />,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: "باز کردن تاریخچه گفتگوها" }),
+    );
+
+    const mobileDrawer = screen.getByRole("dialog", {
+      name: "تاریخچه گفتگوها",
+    });
+    const mobileDeleteButton = within(mobileDrawer).getByRole("button", {
+      name: "حذف گفتگوی دنا پلاس توربو",
+    });
+
+    await user.click(mobileDeleteButton);
+    expect(
+      screen.getByRole("dialog", { name: "حذف این گفتگو؟" }),
+    ).toBeInTheDocument();
+
+    // First Escape closes only DeleteAlert; mobile drawer stays open with focus restored.
+    await user.keyboard("{Escape}");
+    expect(
+      screen.queryByRole("dialog", { name: "حذف این گفتگو؟" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("dialog", { name: "تاریخچه گفتگوها" }),
+    ).toBeInTheDocument();
+    expect(repo.list()).toHaveLength(1);
+    expect(mobileDeleteButton).toHaveFocus();
+
+    // Confirming deletion removes the session and focuses New Chat inside the drawer.
+    await user.click(mobileDeleteButton);
+    const confirmDialog = screen.getByRole("dialog", { name: "حذف این گفتگو؟" });
+    await user.click(
+      within(confirmDialog).getByRole("button", { name: "حذف گفتگو" }),
+    );
+    expect(repo.list()).toHaveLength(0);
+    await waitFor(() => {
+      expect(
+        within(mobileDrawer).getByRole("button", { name: /گفتگوی جدید/ }),
+      ).toHaveFocus();
+    });
   });
 
   it("persists saved chat history across component remount (reload)", async () => {
