@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMockReply, PLATFORM_SOURCES } from "./constants";
-
-describe("PLATFORM_SOURCES", () => {
-  it("lists all four Iranian car platforms including khodro45", () => {
-    expect(PLATFORM_SOURCES.map((source) => source.id)).toEqual([
-      "divar",
-      "bama",
-      "sheypoor",
-      "khodro45",
-    ]);
-    expect(PLATFORM_SOURCES.map((source) => source.label)).toContain("خودرو ۴۵");
-  });
-});
+import { buildMockReply } from "./constants";
 
 describe("buildMockReply", () => {
   it("classifies search prompts", () => {

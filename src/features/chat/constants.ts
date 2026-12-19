@@ -48,13 +48,6 @@ export const CHAT_ERROR_COPY =
 
 export const CHAT_ABORTED_LABEL = "پاسخ ناتمام ماند";
 
-export const PLATFORM_SOURCES = [
-  { id: "divar", label: "دیوار", dotClass: "bg-divar" },
-  { id: "bama", label: "باما", dotClass: "bg-bama" },
-  { id: "sheypoor", label: "شیپور", dotClass: "bg-sheypoor" },
-  { id: "khodro45", label: "خودرو ۴۵", dotClass: "bg-khodro45" },
-] as const;
-
 export type MockReply = {
   intent: IntentKind;
   reply: string;

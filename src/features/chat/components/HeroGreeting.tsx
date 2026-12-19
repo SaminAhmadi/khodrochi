@@ -1,8 +1,8 @@
 import { Compass, MessageSquare, Scale, Search } from "lucide-react";
 import { SuggestionTile } from "@/components/ui/molecules/SuggestionTile";
+import { PLATFORM_SOURCES } from "@/lib/sources";
 import {
   LANDING_SUGGESTIONS,
-  PLATFORM_SOURCES,
   type SuggestionTileConfig,
 } from "../constants";
 
