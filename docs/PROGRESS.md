@@ -5,19 +5,19 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · next: **M2 — Data + search**
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (planned, T0 done)
 - **Last updated:** 2026-12-19
 
 ## In progress
 
-- `DeleteAlert` destructive confirmation component (`src/components/ui/molecules/DeleteAlert.tsx`, `Button` `danger` variant, `.khodrochi-dialog` native top-layer styles, `ChatSidebar` + `useDialogFocusTrap` `paused` integration, `/ui-kit` preview) — verified (`typecheck`, `lint`, 88 tests across 21 files, `next build`, and live browser QA at `360px` & `1440px`) and ready for owner approval/commit on `develop`.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0 (documentation) done, awaiting commit approval.
 
 ## Next up
 
-1. Approve and commit the `DeleteAlert` chat-history confirmation changes on `develop`.
-2. Start **M2 — Data + search** (`src/data/cars.json` ≥ 150 realistic Persian listings, `src/lib/price/` Persian number/price normalizer + formatter, `src/lib/filters/`, and `src/features/search/` organisms: RoadTracker, FilterChipBar, BodyPaintMap, CarCard).
-3. Install Playwright + `@axe-core/playwright` (`test:e2e`) for automated E2E & axe checks across M1/M2 flows.
-4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/`.
+1. Commit T0 docs on `develop`.
+2. **T1** — `@vitest/coverage-v8` + `test:coverage`; then **T2** — Playwright + axe with M1 smoke E2E (see [search.md task list](features/search.md#task-list)).
+3. Continue T3 → T19 in order, one review + commit each.
+4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
 
@@ -38,3 +38,4 @@
 | 2026-12-15 | Gemini / Antigravity | Upgraded `ChatComposer` to auto-growing multiline `<textarea>` (`500` chars, `Enter` submit / `Shift+Enter` newline, `160 px` max height with scroll), unified `Topbar` hamburger (`Menu`) on mobile & desktop, and added **خودرو ۴۵** (`khodro45`, `#C2410C`) across CSS tokens, `design-reference/palette.html` & `README.md`, Zod schemas, `Badge`, `/ui-kit`, chat UI, and PRD/feature docs. Verified 77 tests (19 files), typecheck, lint, and build. |
 | 2026-12-15 | Gemini / Antigravity | Designed and implemented the approved **فرمان گفتگو** (Steering-Chat Copilot) SVG brand mark across `BrandMark` (`Avatar.tsx` + `Avatar.test.tsx`), `src/app/icon.svg` (removing boilerplate `favicon.ico`), and `public/logo.svg`; verified `typecheck`, `lint`, 81 tests (20 files), `next build`, and live browser QA at `360px` & `1440px`. |
 | 2026-12-19 | Gemini / Antigravity | Built reusable native-`<dialog>` `DeleteAlert` confirmation component (`Button` `danger` variant, `.khodrochi-dialog` CSS transitions + scroll containment, Safari backdrop-dismiss fallback), wired into `ChatSidebar` with mobile drawer `paused` focus-trap guard and `/ui-kit` preview; verified `typecheck`, `lint`, 88 tests (21 files), `next build`, and live browser QA at `1440px` & `360px`. |
+| 2026-12-19 | Claude Opus / Antigravity | Planned M2 — Data + search: `docs/features/search.md` (goal, exit criteria E1–E9, tasks T0–T19), decision records 0010–0017 (lazy dataset, persist filters, SVG visuals, relevance sort, injected year, seeded mock-data generator + price table, Playwright/axe/coverage, restorable chips); fixed stale PROGRESS entry (`DeleteAlert` already committed in `e7cc756`). |

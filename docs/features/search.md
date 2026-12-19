@@ -1,0 +1,96 @@
+# Feature: Search (M2 — Data + Search)
+
+- **Status:** planned
+- **PRD:** FR-12, FR-20, FR-21, FR-22, FR-23, FR-24 (partial, see [0013](../decisions/0013-relevance-sort-before-deal-score.md)), FR-25 · **Milestone:** M2
+- **Owner / agents:** Samin Arab Ahmadi + Claude Opus / Antigravity (plan)
+
+## Goal
+
+A search-intent chat message returns a real, filtered, explainable list of cars from local mock data, and the user can widen or narrow it without retyping. From the landing tile «اتومات بی‌رنگ زیر ۴ میلیارد تو تهران» the user sees: a road tracker with real per-platform counts (دیوار → باما → شیپور → خودرو ۴۵), a streamed summary, removable + restorable filter chips that re-filter client-side, horizontally scrollable car cards (spoken Toman price, Shamsi year, mileage, city, source badge, 2D body-paint map, match-reason pill), relevance ordering, and an empty state that names the single filter to relax. Results survive reload and history navigation. No LLM is involved yet (M3 replaces the filter extractor).
+
+## Design
+
+```mermaid
+flowchart LR
+  U["User prompt"] --> X["extractFilters (M2 rule-based stub, LLM in M3)"]
+  X --> F["SearchFilters (Zod)"]
+  F --> S["searchCars (lib/filters)"]
+  R["CarRepository (lazy cars.json)"] --> S
+  S --> O["results, perSourceCounts, relaxSuggestion"]
+  O --> UI["features/search: RoadTracker, FilterChipBar, CarCarousel, EmptyResults"]
+  UI -- "remove / restore chip" --> F
+```
+
+- **Deterministic core:** every number (counts, prices, order) comes from `src/lib/`. The extractor only maps text → `SearchFilters`.
+- **Decisions:**
+  - [0010](../decisions/0010-car-dataset-lazy-client-chunk.md) — dataset as a lazy client chunk behind `CarRepository`
+  - [0011](../decisions/0011-persist-filters-not-results.md) — persist `filters` + `originalFilters`, rebuild results
+  - [0012](../decisions/0012-svg-car-visuals-2d-paint-map.md) — SVG silhouettes + 2D paint map; 3D deferred
+  - [0013](../decisions/0013-relevance-sort-before-deal-score.md) — relevance from soft signals; deal score in M4
+  - [0014](../decisions/0014-inject-current-shamsi-year.md) — `currentShamsiYear` / `now` injected into `lib/`
+  - [0015](../decisions/0015-seeded-mock-data-generator.md) — seeded generator + approximate price table; landing copy update
+  - [0016](../decisions/0016-test-tooling-playwright-axe-coverage.md) — Playwright, axe, V8 coverage
+  - [0017](../decisions/0017-restorable-filter-chips.md) — «بازگردانی فیلترها» restore action
+- **Body-condition filter semantics:** `clean` = all panels original · `minor_paint` = ≤ 2 painted, 0 replaced, roof/pillars untouched · `any` = no constraint.
+
+## Exit criteria
+
+| # | Check |
+| :--- | :--- |
+| E1 | `cars.json`: ≥ 150 listings, ≥ 15 models, 4 sources, ≥ 6 cities; every row passes `carSchema` (tested) |
+| E2 | `lib/price` covers Persian/Arabic/ASCII digits, هزار/میلیون/میلیارد/تومان, «یک و نیم میلیارد», `1B`/`800M`, round-trip formatting (FR-12) |
+| E3 | `lib/filters` covers every `SearchFilters` field, Persian text normalization, relevance, relax suggestion; `src/lib/**` coverage ≥ 90 % |
+| E4 | Chip remove/restore re-filters client-side; component test proves no responder/fetch call |
+| E5 | Road-tracker counts equal real per-source matches (tested) |
+| E6 | Loading/empty/error states; 360 px RTL; ≥ 44 px targets; visible focus; `tabular-nums`; reduced motion |
+| E7 | `typecheck`, `lint`, `test`, `build` green + live browser QA at 360 / 1440 px |
+| E8 | Playwright E2E + axe (0 serious/critical) + Lighthouse mobile within [PERFORMANCE.md](../PERFORMANCE.md) budgets |
+| E9 | This doc, decision records, PRD milestone, and PROGRESS updated |
+
+## Task list
+
+Each task = one review + one commit on `develop`.
+
+| # | Task | Status |
+| :--- | :--- | :--- |
+| T0 | Document M2 plan + decisions 0010–0017 | done |
+| T1 | `@vitest/coverage-v8` + `test:coverage` (90 % on `src/lib/**`) | todo |
+| T2 | Playwright + axe setup, M1 smoke E2E at 360 / 1440 px | todo |
+| T3 | Move `PLATFORM_SOURCES` → `src/lib/sources.ts` | todo |
+| T4 | `lib/text/normalizePersian` | todo |
+| T5 | `lib/price/parsePrice` (FR-12) | todo |
+| T6 | `lib/price/formatPrice` + `lib/format/mileage` | todo |
+| T7 | `scripts/generate-cars.ts` + config + `cars.json` + dataset test | todo |
+| T8 | `CarRepository` (`StaticCarRepository`, lazy + validated + cached) | todo |
+| T9 | `lib/filters/applyFilters` + per-source counts | todo |
+| T10 | `lib/filters/relevance` + `searchCars` | todo |
+| T11 | `lib/filters/relaxSuggestion` + `describeFilters` | todo |
+| T12 | `CarSilhouette` + `BodyPaintMap` (in `/ui-kit`) | todo |
+| T13 | `CarCard` + `CarCarousel` | todo |
+| T14 | `FilterChipBar` (with restore) + `EmptyResults` | todo |
+| T15 | `RoadTracker` | todo |
+| T16 | `SearchResultBlock` + `useSearchResults` | todo |
+| T17 | `extractFilters` stub (temporary until M3) | todo |
+| T18 | Wire into chat (`originalFilters`, responder, `MessageBubble`, history rebuild, landing copy) | todo |
+| T19 | E2E search flows + axe + Lighthouse; close M2 | todo |
+
+## Files
+
+_Planned — filled in as tasks land._ See [ARCHITECTURE.md](../ARCHITECTURE.md) for target folders (`src/lib/{text,price,filters}`, `src/data/`, `src/features/search/`, `scripts/`).
+
+## Tests
+
+_Planned:_ unit (lib, dataset, repository), component (search organisms, chip remove/restore without calls), ChatShell integration, Playwright E2E + axe at 360 / 1440 px, Lighthouse mobile.
+
+## Known limitations / follow-ups
+
+- Prices are approximate mock values ([0015](../decisions/0015-seeded-mock-data-generator.md)); not a valuation source (PRD NG5).
+- `extractFilters` is a temporary keyword stub; replaced by the LLM in M3 (may remain as offline fallback).
+- FR-24 deal-score tie-break lands in M4.
+- 3D inspector deferred.
+
+## Changelog
+
+| Date | Change | Agent |
+| :--- | :--- | :--- |
+| 2026-12-19 | Created M2 plan: goal, design, exit criteria, task list T0–T19, decision records 0010–0017. | Claude Opus / Antigravity |
