@@ -55,7 +55,7 @@ Each task = one review + one commit on `develop`.
 | :--- | :--- | :--- |
 | T0 | Document M2 plan + decisions 0010–0017 | done |
 | T1 | `@vitest/coverage-v8` + `test:coverage` (90 % on `src/lib/**`) | done |
-| T2 | Playwright + axe setup, M1 smoke E2E at 360 / 1440 px | todo |
+| T2 | Playwright + axe setup, M1 smoke E2E at 360 / 1440 px | done |
 | T3 | Move `PLATFORM_SOURCES` → `src/lib/sources.ts` | todo |
 | T4 | `lib/text/normalizePersian` | todo |
 | T5 | `lib/price/parsePrice` (FR-12) | todo |
@@ -95,3 +95,4 @@ _Planned:_ unit (lib, dataset, repository), component (search organisms, chip re
 | :--- | :--- | :--- |
 | 2026-12-19 | Created M2 plan: goal, design, exit criteria, task list T0–T19, decision records 0010–0017. | Claude Opus / Antigravity |
 | 2026-12-19 | T1: added `@vitest/coverage-v8@5.1.2`, `npm run test:coverage` with a 90 % aggregate threshold on `src/lib/**`, and ignored `coverage/**` in `eslint.config.mjs`. | Claude Opus & Gemini / Antigravity |
+| 2026-12-19 | T2: installed `@playwright/test` + `@axe-core/playwright` + Chromium, added `playwright.config.ts` (`mobile-360` & `desktop-1440`), `test:e2e`, and M1 smoke E2E + axe spec (`tests/e2e/chat-shell.spec.ts`, 4/4 passing). | Gemini / Antigravity |

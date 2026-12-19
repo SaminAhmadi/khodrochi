@@ -5,18 +5,19 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T1 done)
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T2 done)
 - **Last updated:** 2026-12-19
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T1 done; ready for T2 (Playwright + axe).
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T1 committed (`a6a3fdd`, `eb6124c`); T2 (Playwright + axe + M1 smoke E2E) verified and awaiting commit approval.
 
 ## Next up
 
-1. **T2** — Playwright + axe with M1 smoke E2E (see [search.md task list](features/search.md#task-list)).
-2. Continue T3 → T19 in order, one review + commit each.
-3. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
+1. Commit T2 on `develop`.
+2. **T3** — Move `PLATFORM_SOURCES` to `src/lib/sources.ts` (see [search.md task list](features/search.md#task-list)).
+3. Continue T4 → T19 in order, one review + commit each.
+4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
 
@@ -39,3 +40,4 @@
 | 2026-12-19 | Gemini / Antigravity | Built reusable native-`<dialog>` `DeleteAlert` confirmation component (`Button` `danger` variant, `.khodrochi-dialog` CSS transitions + scroll containment, Safari backdrop-dismiss fallback), wired into `ChatSidebar` with mobile drawer `paused` focus-trap guard and `/ui-kit` preview; verified `typecheck`, `lint`, 88 tests (21 files), `next build`, and live browser QA at `1440px` & `360px`. |
 | 2026-12-19 | Claude Opus / Antigravity | Planned M2 — Data + search: `docs/features/search.md` (goal, exit criteria E1–E9, tasks T0–T19), decision records 0010–0017 (lazy dataset, persist filters, SVG visuals, relevance sort, injected year, seeded mock-data generator + price table, Playwright/axe/coverage, restorable chips); fixed stale PROGRESS entry (`DeleteAlert` already committed in `e7cc756`). |
 | 2026-12-19 | Claude Opus & Gemini / Antigravity | T1: Installed `@vitest/coverage-v8@5.1.2`, configured `npm run test:coverage` with 90% aggregate threshold on `src/lib/**`, ignored `coverage/**` in `eslint.config.mjs`, and updated `docs/TESTING.md` & `docs/features/search.md`; verified `test:coverage` (21 files, 88 tests), `typecheck`, and `lint` (0 errors, 0 warnings). |
+| 2026-12-19 | Gemini / Antigravity | T2: Installed `@playwright/test` & `@axe-core/playwright` (+ local Chromium), configured `playwright.config.ts` (`mobile-360` & `desktop-1440`, reusing local Next.js 16 dev server on port 3000), ignored `playwright-report/**` & `test-results/**`, wrote `tests/e2e/chat-shell.spec.ts` (RTL, overflow, WCAG 2.2 AA axe, streaming, reload persistence, `DeleteAlert`), and updated docs; verified `test:e2e` (4/4), `typecheck`, `lint`, and `test` (88/88). |
