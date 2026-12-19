@@ -29,5 +29,20 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/app/ui-kit/**"],
+      reporter: ["text", "html"],
+      // TESTING.md: pure logic in src/lib/ must stay at ≥ 90 % coverage.
+      thresholds: {
+        "src/lib/**": {
+          statements: 90,
+          branches: 90,
+          functions: 90,
+          lines: 90,
+        },
+      },
+    },
   },
 });

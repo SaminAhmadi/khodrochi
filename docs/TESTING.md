@@ -13,7 +13,8 @@ Summary in [AGENTS.md §6](../AGENTS.md).
 | **Lighthouse** (Chrome DevTools / CLI) | Core Web Vitals & budgets |
 | **Intent eval script** (`tests/eval/`) | LLM intent/filter accuracy on the Persian test set (PRD FR-11: ≥ 90%) |
 
-> Tooling is not installed yet — adding it requires an approved plan (AGENTS.md §3).
+> **Installed:** Vitest + Testing Library, `@vitest/coverage-v8` ([0016](decisions/0016-test-tooling-playwright-axe-coverage.md)).
+> **Pending:** Playwright + axe (task T2), intent eval script (M3).
 
 ## Test tiers
 
@@ -52,3 +53,6 @@ New feature, refactor, AI pipeline, routing, data model.
 - Test names describe behavior: `it("removes the gearbox filter and re-filters without calling the LLM")`.
 - A failing test is never deleted or skipped to get green — fix the code or discuss with the owner.
 - Coverage target for `lib/`: **≥ 90%**. Elsewhere, cover behavior, not lines.
+  - Run `npm run test:coverage` (text summary in the terminal, HTML report in `/coverage`, gitignored).
+  - The 90 % threshold (statements, branches, functions, lines) is enforced on `src/lib/**` as an aggregate in `vitest.config.mts`; the run fails if it drops below.
+  - Test files and the `/ui-kit` showcase route are excluded from the report.
