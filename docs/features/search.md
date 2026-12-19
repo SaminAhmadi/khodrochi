@@ -57,7 +57,7 @@ Each task = one review + one commit on `develop`.
 | T1 | `@vitest/coverage-v8` + `test:coverage` (90 % on `src/lib/**`) | done |
 | T2 | Playwright + axe setup, M1 smoke E2E at 360 / 1440 px | done |
 | T3 | Move `PLATFORM_SOURCES` → `src/lib/sources.ts` | done |
-| T4 | `lib/text/normalizePersian` | todo |
+| T4 | `lib/text/normalizePersian` | done |
 | T5 | `lib/price/parsePrice` (FR-12) | todo |
 | T6 | `lib/price/formatPrice` + `lib/format/mileage` | todo |
 | T7 | `scripts/generate-cars.ts` + config + `cars.json` + dataset test | todo |
@@ -77,6 +77,7 @@ Each task = one review + one commit on `develop`.
 ## Files
 
 - `src/lib/sources.ts` (+ `sources.test.ts`) — canonical platform metadata (`PLATFORM_SOURCES`, `getPlatformSource`) shared across chat and search features.
+- `src/lib/text/normalizePersian.ts` (+ `normalizePersian.test.ts`) — pure Persian/Arabic digit folding (`toAsciiDigits`), NFKC + bidi-clean word-preserving normalizer (`normalizePersian`, including `ئ`/`ؤ` hamza carriers), and space-insensitive comparison key (`toPersianSearchKey`).
 
 _Remaining files planned — filled in as tasks land._ See [ARCHITECTURE.md](../ARCHITECTURE.md) for target folders (`src/lib/{text,price,filters}`, `src/data/`, `src/features/search/`, `scripts/`).
 
@@ -99,3 +100,4 @@ _Planned:_ unit (lib, dataset, repository), component (search organisms, chip re
 | 2026-12-19 | T1: added `@vitest/coverage-v8@5.1.2`, `npm run test:coverage` with a 90 % aggregate threshold on `src/lib/**`, and ignored `coverage/**` in `eslint.config.mjs`. | Claude Opus & Gemini / Antigravity |
 | 2026-12-19 | T2: installed `@playwright/test` + `@axe-core/playwright` + Chromium, added `playwright.config.ts` (`mobile-360` & `desktop-1440`), `test:e2e`, and M1 smoke E2E + axe spec (`tests/e2e/chat-shell.spec.ts`, 4/4 passing). | Gemini / Antigravity |
 | 2026-12-19 | T3: moved `PLATFORM_SOURCES` out of `features/chat` into shared `src/lib/sources.ts` (typed against `carSourceSchema` with `getPlatformSource` helper and unit tests). | Gemini / Antigravity |
+| 2026-12-19 | T4: added `src/lib/text/normalizePersian.ts` (`toAsciiDigits`, `normalizePersian`, `toPersianSearchKey` with NFKC, hamza-carrier folding, and bidi/ALM stripping) + unit tests. | Gemini / Antigravity |
