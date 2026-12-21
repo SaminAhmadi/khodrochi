@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T4 done)
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T5 done)
 - **Last updated:** 2026-12-19
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T3 committed (`a6a3fdd`, `eb6124c`, `c52bf5d`, `2b6f496`); T4 (`normalizePersian`) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T4 committed (`a6a3fdd`, `eb6124c`, `c52bf5d`, `2b6f496`, `a6c0680`); T5 (`parsePrice`, FR-12) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T4 on `develop`.
-2. **T5** — `src/lib/price/parsePrice.ts` (FR-12, see [search.md task list](features/search.md#task-list)).
-3. Continue T6 → T19 in order, one review + commit each.
+1. Commit T5 on `develop`.
+2. **T6** — `src/lib/price/formatPrice.ts` + `src/lib/format/mileage.ts` (see [search.md task list](features/search.md#task-list)).
+3. Continue T7 → T19 in order, one review + commit each.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -43,3 +43,4 @@
 | 2026-12-19 | Gemini / Antigravity | T2: Installed `@playwright/test` & `@axe-core/playwright` (+ local Chromium), configured `playwright.config.ts` (`mobile-360` & `desktop-1440`, reusing local Next.js 16 dev server on port 3000), ignored `playwright-report/**` & `test-results/**`, wrote `tests/e2e/chat-shell.spec.ts` (RTL, overflow, WCAG 2.2 AA axe, streaming, reload persistence, `DeleteAlert`), and updated docs; verified `test:e2e` (4/4), `typecheck`, `lint`, and `test` (88/88). |
 | 2026-12-19 | Gemini / Antigravity | T3: Moved `PLATFORM_SOURCES` from `features/chat` into shared `src/lib/sources.ts` (typed against `CarSource` with `getPlatformSource` helper + unit tests) and updated `HeroGreeting` & docs; verified `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-19 | Gemini / Antigravity | T4: Added `src/lib/text/normalizePersian.ts` (`toAsciiDigits`, `normalizePersian`, `toPersianSearchKey` covering NFKC, `ئ`/`ؤ` hamza carriers, and ALM/bidi marks) with 28 unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
+| 2026-12-19 | Gemini / Antigravity | T5: Added `src/lib/price/persianNumberWords.ts` and `src/lib/price/parsePrice.ts` (FR-12: Persian/Arabic/ASCII digits, spoken/colloquial number words, units `هزار`/`میلیون`/`میلیارد`/`K`/`M`/`B`, `تومان`/`تومن`/`ریال`, two-part compounds) with 85 unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |

@@ -58,7 +58,7 @@ Each task = one review + one commit on `develop`.
 | T2 | Playwright + axe setup, M1 smoke E2E at 360 / 1440 px | done |
 | T3 | Move `PLATFORM_SOURCES` → `src/lib/sources.ts` | done |
 | T4 | `lib/text/normalizePersian` | done |
-| T5 | `lib/price/parsePrice` (FR-12) | todo |
+| T5 | `lib/price/parsePrice` (FR-12) | done |
 | T6 | `lib/price/formatPrice` + `lib/format/mileage` | todo |
 | T7 | `scripts/generate-cars.ts` + config + `cars.json` + dataset test | todo |
 | T8 | `CarRepository` (`StaticCarRepository`, lazy + validated + cached) | todo |
@@ -78,6 +78,7 @@ Each task = one review + one commit on `develop`.
 
 - `src/lib/sources.ts` (+ `sources.test.ts`) — canonical platform metadata (`PLATFORM_SOURCES`, `getPlatformSource`) shared across chat and search features.
 - `src/lib/text/normalizePersian.ts` (+ `normalizePersian.test.ts`) — pure Persian/Arabic digit folding (`toAsciiDigits`), NFKC + bidi-clean word-preserving normalizer (`normalizePersian`, including `ئ`/`ؤ` hamza carriers), and space-insensitive comparison key (`toPersianSearchKey`).
+- `src/lib/price/persianNumberWords.ts`, `src/lib/price/parsePrice.ts` (+ `parsePrice.test.ts`) — deterministic FR-12 parser for Persian/Arabic/ASCII digits, spoken Persian number words, units (`هزار`/`میلیون`/`میلیارد`, `K`/`M`/`B`), `تومان`/`تومن`/`ریال`, and two-part compound prices.
 
 _Remaining files planned — filled in as tasks land._ See [ARCHITECTURE.md](../ARCHITECTURE.md) for target folders (`src/lib/{text,price,filters}`, `src/data/`, `src/features/search/`, `scripts/`).
 
@@ -101,3 +102,4 @@ _Planned:_ unit (lib, dataset, repository), component (search organisms, chip re
 | 2026-12-19 | T2: installed `@playwright/test` + `@axe-core/playwright` + Chromium, added `playwright.config.ts` (`mobile-360` & `desktop-1440`), `test:e2e`, and M1 smoke E2E + axe spec (`tests/e2e/chat-shell.spec.ts`, 4/4 passing). | Gemini / Antigravity |
 | 2026-12-19 | T3: moved `PLATFORM_SOURCES` out of `features/chat` into shared `src/lib/sources.ts` (typed against `carSourceSchema` with `getPlatformSource` helper and unit tests). | Gemini / Antigravity |
 | 2026-12-19 | T4: added `src/lib/text/normalizePersian.ts` (`toAsciiDigits`, `normalizePersian`, `toPersianSearchKey` with NFKC, hamza-carrier folding, and bidi/ALM stripping) + unit tests. | Gemini / Antigravity |
+| 2026-12-19 | T5: added `src/lib/price/persianNumberWords.ts` and `src/lib/price/parsePrice.ts` (FR-12) with 85 unit tests covering digit sets, units, spoken/colloquial words, compounds, Rial conversion, and invalid-input rejection. | Gemini / Antigravity |
