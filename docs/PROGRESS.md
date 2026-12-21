@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T5 done)
-- **Last updated:** 2026-12-19
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T6 done)
+- **Last updated:** 2026-12-21
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T4 committed (`a6a3fdd`, `eb6124c`, `c52bf5d`, `2b6f496`, `a6c0680`); T5 (`parsePrice`, FR-12) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T5 committed (`a6a3fdd`, `eb6124c`, `c52bf5d`, `2b6f496`, `a6c0680`, `9113336`); T6 (`formatPrice` + `formatMileage`) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T5 on `develop`.
-2. **T6** — `src/lib/price/formatPrice.ts` + `src/lib/format/mileage.ts` (see [search.md task list](features/search.md#task-list)).
-3. Continue T7 → T19 in order, one review + commit each.
+1. Commit T6 on `develop`.
+2. **T7** — `scripts/generate-cars.ts` + config + `src/data/cars.json` + dataset test (see [search.md task list](features/search.md#task-list)).
+3. Continue T8 → T19 in order, one review + commit each.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -44,3 +44,4 @@
 | 2026-12-19 | Gemini / Antigravity | T3: Moved `PLATFORM_SOURCES` from `features/chat` into shared `src/lib/sources.ts` (typed against `CarSource` with `getPlatformSource` helper + unit tests) and updated `HeroGreeting` & docs; verified `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-19 | Gemini / Antigravity | T4: Added `src/lib/text/normalizePersian.ts` (`toAsciiDigits`, `normalizePersian`, `toPersianSearchKey` covering NFKC, `ئ`/`ؤ` hamza carriers, and ALM/bidi marks) with 28 unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-19 | Gemini / Antigravity | T5: Added `src/lib/price/persianNumberWords.ts` and `src/lib/price/parsePrice.ts` (FR-12: Persian/Arabic/ASCII digits, spoken/colloquial number words, units `هزار`/`میلیون`/`میلیارد`/`K`/`M`/`B`, `تومان`/`تومن`/`ریال`, two-part compounds) with 85 unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
+| 2026-12-21 | Claude Opus & Gemini / Antigravity | T6: Added `src/lib/price/formatPrice.ts` (spoken Toman bands `هزار`/`میلیون`/`میلیارد`, boundary promotions, `compact` & `withCurrency` modes, `parsePrice` round-trip tests) and `src/lib/format/mileage.ts` (Persian kilometer formatter with `صفر`, sub-1000, 1-decimal `هزار`, `compact` mode, and `نامشخص` fallback) with unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
