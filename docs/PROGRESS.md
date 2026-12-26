@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T10 done)
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T11 done)
 - **Last updated:** 2026-12-26
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T9 committed (`a6a3fdd` … `c8059a7`); T10 (`shamsiDate`, `relevance`, `searchCars`) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T10 committed (`a6a3fdd` … `9a0b1e8`); T11 (`describeFilters` + `relaxSuggestion`) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T10 on `develop`.
-2. **T11** — `src/lib/filters/relaxSuggestion.ts` + `src/lib/filters/describeFilters.ts` (see [search.md task list](features/search.md#task-list)).
-3. Continue T12 → T19 in order, one review + commit each.
+1. Commit T11 on `develop`.
+2. **T12** — `CarSilhouette` + `BodyPaintMap` in `/ui-kit` (start of Phase 4 UI, see [search.md task list](features/search.md#task-list)).
+3. Continue T13 → T19 in order, one review + commit each.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -49,3 +49,4 @@
 | 2026-12-21 | Gemini / Antigravity | T8: Implemented `src/data/repositories/carRepository.ts` (`CarRepository`, `CarRepositoryError`, `StaticCarRepository` with lazy `cars.json` dynamic import, per-row `carSchema` validation, frozen in-memory cache, concurrent `list()` deduplication, and error retry eviction) with unit tests in `src/data/repositories/carRepository.test.ts` and updated docs; verified `test:coverage`, `typecheck`, and `lint`. |
 | 2026-12-26 | Gemini / Antigravity | T9: Implemented `src/lib/filters/carSynonyms.ts` and `src/lib/filters/applyFilters.ts` (`summarizeBodyPaint`, `matchesBodyCondition`, `matchesFilters`, `applyFilters`, `countBySource`) handling Persian/English brand, city, model & gearbox synonyms (`تارا اتومات`, `هایما اس ۷`, `207i`, `MVM X22 Pro`, `Tehran`) with unit & 170-car `< 5 ms` benchmark tests in `src/lib/filters/applyFilters.test.ts` and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-26 | Gemini / Antigravity | T10: Implemented `src/lib/format/shamsiDate.ts` (`dateToShamsiYear`), `src/lib/filters/relevance.ts` (`RELEVANCE_CONFIG` balanced for body/mileage > recency, whole-day recency, integer 0–100 `scoreRelevance`, `sortByRelevance` with working M4 `secondaryScore` tie-breaks), and `src/lib/filters/searchCars.ts` (`searchCars` outcome) with unit & dataset tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
+| 2026-12-26 | Claude Opus & Gemini / Antigravity | T11: Completed Phase 3 search logic with `src/lib/filters/describeFilters.ts` (Persian-only `describeFilterChips`, `removeFilterChip`, `removeFilterChips`, `hasFiltersChanged`, `buildMatchReason`) and `src/lib/filters/relaxSuggestion.ts` (single/pair constraint relaxation + `cheapestPriceToman` budget guidance, wired into `searchCars`) + unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |

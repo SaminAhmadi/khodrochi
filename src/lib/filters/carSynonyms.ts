@@ -1,3 +1,4 @@
+import { toPersianDigits } from "../format/persian";
 import type { Gearbox } from "../schemas/car.schema";
 import { normalizePersian, toPersianSearchKey } from "../text/normalizePersian";
 
@@ -5,6 +6,8 @@ const PERSIAN_TO_ASCII_BOUNDARY_RE = /([\u0600-\u06FF])([a-z0-9])/g;
 const ASCII_TO_PERSIAN_BOUNDARY_RE = /([a-z0-9])([\u0600-\u06FF])/g;
 const ATTACHED_PLUS_WORD_RE = /([^\s])پلاس(?=$|\s)/g;
 const MODEL_TOKEN_SEPARATOR_RE = /[\s/-]+/;
+const PURE_DIGITS_RE = /^\d+$/;
+const ASCII_BADGE_RE = /^[a-z]+\d*$/;
 
 const PHRASE_REWRITES: readonly (readonly [RegExp, string])[] = [
   // Multi-word Persian brand/trim spellings unified into single canonical tokens.
@@ -45,20 +48,45 @@ export const BRAND_ALIASES: Readonly<Record<string, string>> = {
   peugeot: BRAND_KEY_PEUGEOT,
 };
 
-export const CITY_ALIASES: Readonly<Record<string, string>> = {
-  tehran: toPersianSearchKey("تهران"),
-  karaj: toPersianSearchKey("کرج"),
-  mashhad: toPersianSearchKey("مشهد"),
-  mashad: toPersianSearchKey("مشهد"),
-  isfahan: toPersianSearchKey("اصفهان"),
-  esfahan: toPersianSearchKey("اصفهان"),
-  shiraz: toPersianSearchKey("شیراز"),
-  tabriz: toPersianSearchKey("تبریز"),
-  qom: toPersianSearchKey("قم"),
-  ghom: toPersianSearchKey("قم"),
-  ahvaz: toPersianSearchKey("اهواز"),
-  ahwaz: toPersianSearchKey("اهواز"),
+const CANONICAL_BRAND_DISPLAY: Readonly<Record<string, string>> = {
+  [BRAND_KEY_MVM]: "ام‌وی‌ام",
+  [BRAND_KEY_IKCO]: "ایران‌خودرو",
+  [BRAND_KEY_SAIPA]: "سایپا",
+  [BRAND_KEY_FOWNIX]: "فونیکس",
+  [BRAND_KEY_HAIMA]: "هایما",
+  [BRAND_KEY_HYUNDAI]: "هیوندای",
+  [BRAND_KEY_KIA]: "کیا",
+  [BRAND_KEY_PEUGEOT]: "پژو",
 };
+
+const CITY_DISPLAY_ENTRIES = [
+  [["تهران", "tehran"], "تهران"],
+  [["کرج", "karaj"], "کرج"],
+  [["مشهد", "mashhad", "mashad"], "مشهد"],
+  [["اصفهان", "isfahan", "esfahan"], "اصفهان"],
+  [["شیراز", "shiraz"], "شیراز"],
+  [["تبریز", "tabriz"], "تبریز"],
+  [["قم", "qom", "ghom"], "قم"],
+  [["اهواز", "ahvaz", "ahwaz"], "اهواز"],
+] as const;
+
+const CITY_ALIAS_ACC: Record<string, string> = {};
+const CANONICAL_CITY_DISPLAY_ACC: Record<string, string> = {};
+
+for (const [variants, persianLabel] of CITY_DISPLAY_ENTRIES) {
+  const canonicalKey = toPersianSearchKey(persianLabel);
+  CANONICAL_CITY_DISPLAY_ACC[canonicalKey] = persianLabel;
+  for (const variant of variants) {
+    const variantKey = toPersianSearchKey(variant);
+    if (variantKey !== canonicalKey) {
+      CITY_ALIAS_ACC[variantKey] = canonicalKey;
+    }
+  }
+}
+
+export const CITY_ALIASES: Readonly<Record<string, string>> = CITY_ALIAS_ACC;
+const CANONICAL_CITY_DISPLAY: Readonly<Record<string, string>> =
+  CANONICAL_CITY_DISPLAY_ACC;
 
 const CANONICAL_AUTO_TOKEN = "اتوماتیک";
 const CANONICAL_MANUAL_TOKEN = "دنده";
@@ -101,6 +129,16 @@ const TOKEN_ALIASES: Readonly<Record<string, string>> = {
   mt: CANONICAL_MANUAL_TOKEN,
 };
 
+/**
+ * Proper Persian UI display forms (restoring `آ` madda and ZWNJ) for canonical tokens.
+ */
+const DISPLAY_TOKEN_MAP: Readonly<Record<string, string>> = {
+  ...CANONICAL_BRAND_DISPLAY,
+  اریزو: "آریزو",
+  اپشنال: "آپشنال",
+  [CANONICAL_MANUAL_TOKEN]: "دنده‌ای",
+};
+
 export function resolveBrandKey(rawBrand: string): string | null {
   const key = toPersianSearchKey(rawBrand);
   if (!key) return null;
@@ -138,4 +176,52 @@ export function tokenizeCarText(raw: string): string[] {
     .split(MODEL_TOKEN_SEPARATOR_RE)
     .filter(Boolean)
     .map((token) => TOKEN_ALIASES[token] ?? token);
+}
+
+/**
+ * Renders a brand filter in clean Persian UI copy (`"MVM"` -> `"ام‌وی‌ام"`, `"IKCO"` -> `"ایران‌خودرو"`).
+ */
+export function formatBrandDisplayLabel(rawBrand: string): string {
+  const key = resolveBrandKey(rawBrand);
+  if (key && key in CANONICAL_BRAND_DISPLAY) {
+    return CANONICAL_BRAND_DISPLAY[key];
+  }
+  return toPersianDigits(rawBrand.trim());
+}
+
+/**
+ * Renders a city filter in clean Persian UI copy (`"Tehran"` -> `"تهران"`, `"Esfahan"` -> `"اصفهان"`).
+ */
+export function formatCityDisplayLabel(rawCity: string): string {
+  const key = resolveCityKey(rawCity);
+  if (key && key in CANONICAL_CITY_DISPLAY) {
+    return CANONICAL_CITY_DISPLAY[key];
+  }
+  return toPersianDigits(rawCity.trim());
+}
+
+/**
+ * Renders a model/trim filter in Persian-only UI copy (`"Tara automatic"` -> `"تارا اتوماتیک"`,
+ * `"Arrizo 5"` -> `"آریزو ۵"`, `"MVM X22 Pro"` -> `"ام‌وی‌ام X22 پرو"`, `"سمند lx"` -> `"سمند LX"`).
+ */
+export function formatModelDisplayLabel(rawModel: string): string {
+  const tokens = tokenizeCarText(rawModel);
+  if (tokens.length === 0) {
+    return toPersianDigits(rawModel.trim());
+  }
+
+  return tokens
+    .map((token) => {
+      if (token in DISPLAY_TOKEN_MAP) {
+        return DISPLAY_TOKEN_MAP[token];
+      }
+      if (PURE_DIGITS_RE.test(token)) {
+        return toPersianDigits(token);
+      }
+      if (ASCII_BADGE_RE.test(token)) {
+        return token.toUpperCase();
+      }
+      return token;
+    })
+    .join(" ");
 }

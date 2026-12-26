@@ -27,6 +27,7 @@ describe("searchCars", () => {
     expect(Object.isFrozen(outcome.results)).toBe(true);
     expect(outcome.total).toBe(outcome.results.length);
     expect(outcome.total).toBeGreaterThanOrEqual(4);
+    expect(outcome.relaxSuggestion).toBeNull();
 
     const countSum =
       outcome.perSourceCounts.divar +
@@ -73,5 +74,10 @@ describe("searchCars", () => {
       sheypoor: 0,
       khodro45: 0,
     });
+    expect(outcome.relaxSuggestion?.chips.map((c) => c.id)).toEqual(["price"]);
+    expect(outcome.relaxSuggestion?.unlockedCount).toBeGreaterThan(0);
+    expect(outcome.relaxSuggestion?.cheapestPriceToman).toBeGreaterThan(
+      600_000_000,
+    );
   });
 });
