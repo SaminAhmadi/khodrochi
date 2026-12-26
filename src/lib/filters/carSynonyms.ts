@@ -1,0 +1,141 @@
+import type { Gearbox } from "../schemas/car.schema";
+import { normalizePersian, toPersianSearchKey } from "../text/normalizePersian";
+
+const PERSIAN_TO_ASCII_BOUNDARY_RE = /([\u0600-\u06FF])([a-z0-9])/g;
+const ASCII_TO_PERSIAN_BOUNDARY_RE = /([a-z0-9])([\u0600-\u06FF])/g;
+const ATTACHED_PLUS_WORD_RE = /([^\s])پلاس(?=$|\s)/g;
+const MODEL_TOKEN_SEPARATOR_RE = /[\s/-]+/;
+
+const PHRASE_REWRITES: readonly (readonly [RegExp, string])[] = [
+  // Multi-word Persian brand/trim spellings unified into single canonical tokens.
+  [/(?:^|\s)ام\s+وی\s+ام(?=$|\s)/g, " امویام"],
+  [/(?:^|\s)ایران\s+خودرو(?=$|\s)/g, " ایرانخودرو"],
+  [/(?:^|\s)مدیران\s+خودرو(?=$|\s)/g, " امویام"],
+  [/(?:^|\s)ال\s+ایکس(?=$|\s)/g, " lx"],
+  [/(?:^|\s)دنده\s+ای(?=$|\s)/g, " دنده"],
+  // Persian keyboard transcriptions of Latin+digit badges (e.g. "ایکس ۲۲" -> "x22", "اس ۷" -> "s7").
+  [/(?:^|\s)ایکس\s*(\d+)/g, " x$1"],
+  [/(?:^|\s)اس\s*(\d+)/g, " s$1"],
+  // Official IKCO "207i" / "206i" badge shorthand -> numeric model token.
+  [/(?:^|\s)(206|207)i(?=$|\s)/g, " $1"],
+];
+
+const BRAND_KEY_MVM = toPersianSearchKey("ام‌وی‌ام");
+const BRAND_KEY_IKCO = toPersianSearchKey("ایران‌خودرو");
+const BRAND_KEY_SAIPA = toPersianSearchKey("سایپا");
+const BRAND_KEY_FOWNIX = toPersianSearchKey("فونیکس");
+const BRAND_KEY_HAIMA = toPersianSearchKey("هایما");
+const BRAND_KEY_HYUNDAI = toPersianSearchKey("هیوندای");
+const BRAND_KEY_KIA = toPersianSearchKey("کیا");
+const BRAND_KEY_PEUGEOT = toPersianSearchKey("پژو");
+
+export const BRAND_ALIASES: Readonly<Record<string, string>> = {
+  mvm: BRAND_KEY_MVM,
+  modirankhodro: BRAND_KEY_MVM,
+  [toPersianSearchKey("مدیران خودرو")]: BRAND_KEY_MVM,
+  ikco: BRAND_KEY_IKCO,
+  irankhodro: BRAND_KEY_IKCO,
+  saipa: BRAND_KEY_SAIPA,
+  fownix: BRAND_KEY_FOWNIX,
+  chery: BRAND_KEY_FOWNIX,
+  [toPersianSearchKey("چری")]: BRAND_KEY_FOWNIX,
+  haima: BRAND_KEY_HAIMA,
+  hyundai: BRAND_KEY_HYUNDAI,
+  kia: BRAND_KEY_KIA,
+  peugeot: BRAND_KEY_PEUGEOT,
+};
+
+export const CITY_ALIASES: Readonly<Record<string, string>> = {
+  tehran: toPersianSearchKey("تهران"),
+  karaj: toPersianSearchKey("کرج"),
+  mashhad: toPersianSearchKey("مشهد"),
+  mashad: toPersianSearchKey("مشهد"),
+  isfahan: toPersianSearchKey("اصفهان"),
+  esfahan: toPersianSearchKey("اصفهان"),
+  shiraz: toPersianSearchKey("شیراز"),
+  tabriz: toPersianSearchKey("تبریز"),
+  qom: toPersianSearchKey("قم"),
+  ghom: toPersianSearchKey("قم"),
+  ahvaz: toPersianSearchKey("اهواز"),
+  ahwaz: toPersianSearchKey("اهواز"),
+};
+
+const CANONICAL_AUTO_TOKEN = "اتوماتیک";
+const CANONICAL_MANUAL_TOKEN = "دنده";
+
+/**
+ * Single-token synonym table bridging English LLM outputs, Persian-keyboard
+ * transcriptions, and colloquial Iranian car terms into canonical tokens.
+ */
+const TOKEN_ALIASES: Readonly<Record<string, string>> = {
+  ...BRAND_ALIASES,
+  pride: "پراید",
+  tiba: "تیبا",
+  quick: "کوییک",
+  shahin: "شاهین",
+  samand: "سمند",
+  pars: "پارس",
+  rana: "رانا",
+  runna: "رانا",
+  soren: "سورن",
+  dena: "دنا",
+  tara: "تارا",
+  arrizo: "اریزو",
+  tiggo: "تیگو",
+  elantra: "النترا",
+  cerato: "سراتو",
+  pro: "پرو",
+  plus: "پلاس",
+  type: "تیپ",
+  tip: "تیپ",
+  turbo: "توربو",
+  panorama: "پانوراما",
+  پاناروما: "پانوراما",
+  اتومات: CANONICAL_AUTO_TOKEN,
+  auto: CANONICAL_AUTO_TOKEN,
+  automatic: CANONICAL_AUTO_TOKEN,
+  cvt: CANONICAL_AUTO_TOKEN,
+  at: CANONICAL_AUTO_TOKEN,
+  دندهای: CANONICAL_MANUAL_TOKEN,
+  manual: CANONICAL_MANUAL_TOKEN,
+  mt: CANONICAL_MANUAL_TOKEN,
+};
+
+export function resolveBrandKey(rawBrand: string): string | null {
+  const key = toPersianSearchKey(rawBrand);
+  if (!key) return null;
+  return BRAND_ALIASES[key] ?? key;
+}
+
+export function resolveCityKey(rawCity: string): string | null {
+  const key = toPersianSearchKey(rawCity);
+  if (!key) return null;
+  return CITY_ALIASES[key] ?? key;
+}
+
+export function gearboxToCanonicalToken(gearbox: Gearbox): string {
+  return gearbox === "automatic" ? CANONICAL_AUTO_TOKEN : CANONICAL_MANUAL_TOKEN;
+}
+
+/**
+ * Tokenizes Persian/English car brand, model, or trim text into canonical
+ * comparison tokens (handling `+` -> `پلاس`, `207i` -> `207`, `ایکس ۲۲` -> `x22`,
+ * `اس ۷` -> `s7`, `اتومات` -> `اتوماتیک`, `دنده‌ای` -> `دنده`, and English names).
+ */
+export function tokenizeCarText(raw: string): string[] {
+  let expanded = normalizePersian(raw.replace(/\+/g, " پلاس "));
+
+  for (const [pattern, replacement] of PHRASE_REWRITES) {
+    expanded = expanded.replace(pattern, replacement);
+  }
+
+  expanded = expanded
+    .replace(PERSIAN_TO_ASCII_BOUNDARY_RE, "$1 $2")
+    .replace(ASCII_TO_PERSIAN_BOUNDARY_RE, "$1 $2")
+    .replace(ATTACHED_PLUS_WORD_RE, "$1 پلاس");
+
+  return expanded
+    .split(MODEL_TOKEN_SEPARATOR_RE)
+    .filter(Boolean)
+    .map((token) => TOKEN_ALIASES[token] ?? token);
+}

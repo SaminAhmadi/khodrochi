@@ -62,7 +62,7 @@ Each task = one review + one commit on `develop`.
 | T6 | `lib/price/formatPrice` + `lib/format/mileage` | done |
 | T7 | `scripts/generate-cars.ts` + config + `cars.json` + dataset test | done |
 | T8 | `CarRepository` (`StaticCarRepository`, lazy + validated + cached) | done |
-| T9 | `lib/filters/applyFilters` + per-source counts | todo |
+| T9 | `lib/filters/applyFilters` + per-source counts | done |
 | T10 | `lib/filters/relevance` + `searchCars` | todo |
 | T11 | `lib/filters/relaxSuggestion` + `describeFilters` | todo |
 | T12 | `CarSilhouette` + `BodyPaintMap` (in `/ui-kit`) | todo |
@@ -83,6 +83,7 @@ Each task = one review + one commit on `develop`.
 - `src/lib/format/mileage.ts` (+ `mileage.test.ts`) — kilometer mileage formatter producing Persian copy (`صفر کیلومتر`, sub-thousand `کیلومتر`, `هزار کیلومتر` with 1-decimal rounding and `compact` mode, and `نامشخص` fallback).
 - `scripts/cars.config.ts`, `scripts/generateCars.ts`, `scripts/generate-cars.mts`, `src/data/cars.json` (+ `src/data/cars.dataset.test.ts`) — deterministic `mulberry32`-seeded mock car dataset generator (`npm run data:cars`, 170 schema-validated listings across all 19 Decision-0015 models, 4 platforms, 8 cities, 8-panel `bodyPaint`, fixed `2026-12-19` UTC anchor) and E1/determinism test suite.
 - `src/data/repositories/carRepository.ts` (+ `src/data/repositories/carRepository.test.ts`) — `CarRepository` contract, typed `CarRepositoryError` (`LOAD_FAILED` / `INVALID_PAYLOAD`), `StaticCarRepository` with lazy dynamic `import("../cars.json")` chunk loader (Decision 0010), per-row `carSchema` validation, frozen in-memory cache + concurrent `list()` deduplication + failure auto-eviction / `clearCache()`, and `defaultCarRepository`.
+- `src/lib/filters/carSynonyms.ts`, `src/lib/filters/applyFilters.ts` (+ `src/lib/filters/applyFilters.test.ts`) — canonical brand/city/model/gearbox synonym maps & tokenizer (`resolveBrandKey`, `resolveCityKey`, `tokenizeCarText`), deterministic `SearchFilters` predicate (`matchesFilters`, `applyFilters`, `summarizeBodyPaint`, `matchesBodyCondition`) handling Persian-keyboard transcriptions (`ایکس ۲۲`, `اس ۷`, `ال ایکس`), colloquial gearbox phrases (`تارا اتومات`, `النترا اتومات`), brand+model queries (`هایما S7`), official badges (`207i`), and English LLM aliases (`Tehran`, `X22 Pro`, `Dena+`), plus frozen per-platform match counter (`countBySource`, FR-20 / E5).
 
 _Remaining files planned — filled in as tasks land._ See [ARCHITECTURE.md](../ARCHITECTURE.md) for target folders (`src/lib/{text,price,filters}`, `src/data/`, `src/features/search/`, `scripts/`).
 
@@ -110,3 +111,4 @@ _Planned:_ unit (lib, dataset, repository), component (search organisms, chip re
 | 2026-12-21 | T6: added `src/lib/price/formatPrice.ts` (spoken Toman bands with boundary promotion, `compact` / `withCurrency` modes, and `parsePrice` round-trip tests) and `src/lib/format/mileage.ts` (Persian kilometer formatter with `compact` mode and `نامشخص` fallback) + unit tests. | Claude Opus & Gemini / Antigravity |
 | 2026-12-21 | T7: added `scripts/cars.config.ts`, `scripts/generateCars.ts`, `scripts/generate-cars.mts` (`npm run data:cars`), generated 170-listing `src/data/cars.json` per Decision 0015, and added E1 + determinism test suite `src/data/cars.dataset.test.ts`. | Claude Opus / Antigravity |
 | 2026-12-21 | T8: added `src/data/repositories/carRepository.ts` (`CarRepository`, `CarRepositoryError`, `StaticCarRepository` with lazy `cars.json` chunk loader, per-row `carSchema` validation, frozen in-memory cache, concurrent deduplication, and error eviction) + unit tests `src/data/repositories/carRepository.test.ts`. | Gemini / Antigravity |
+| 2026-12-26 | T9: added `src/lib/filters/carSynonyms.ts` and `src/lib/filters/applyFilters.ts` (`summarizeBodyPaint`, `matchesBodyCondition`, `matchesFilters`, `applyFilters`, `countBySource`) + `applyFilters.test.ts` covering all `SearchFilters` fields, Persian/English brand, city, model & gearbox synonyms (`تارا اتومات`, `هایما اس ۷`, `207i`, `X22 Pro`, `Tehran`), E5 source counts, and `< 5 ms` 170-row filtering performance. | Gemini / Antigravity |

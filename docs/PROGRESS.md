@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T8 done)
-- **Last updated:** 2026-12-21
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T9 done)
+- **Last updated:** 2026-12-26
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T7 committed (`a6a3fdd`, `eb6124c`, `c52bf5d`, `2b6f496`, `a6c0680`, `9113336`, `43a174f`, `b75e597`); T8 (`CarRepository` / `StaticCarRepository` + unit tests) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T8 committed (`a6a3fdd` … `c6967c8`); T9 (`applyFilters` + `countBySource`) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T8 on `develop`.
-2. **T9** — `lib/filters/applyFilters` + per-source counts (see [search.md task list](features/search.md#task-list)).
-3. Continue T10 → T19 in order, one review + commit each.
+1. Commit T9 on `develop`.
+2. **T10** — `src/lib/filters/relevance.ts` + `src/lib/filters/searchCars.ts` (see [search.md task list](features/search.md#task-list)).
+3. Continue T11 → T19 in order, one review + commit each.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -47,3 +47,4 @@
 | 2026-12-21 | Claude Opus & Gemini / Antigravity | T6: Added `src/lib/price/formatPrice.ts` (spoken Toman bands `هزار`/`میلیون`/`میلیارد`, boundary promotions, `compact` & `withCurrency` modes, `parsePrice` round-trip tests) and `src/lib/format/mileage.ts` (Persian kilometer formatter with `صفر`, sub-1000, 1-decimal `هزار`, `compact` mode, and `نامشخص` fallback) with unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-21 | Claude Opus / Antigravity | T7: Built deterministic seeded mock car dataset generator (`scripts/cars.config.ts`, `scripts/generateCars.ts`, `scripts/generate-cars.mts` via `npm run data:cars`), generated 170 schema-validated listings in `src/data/cars.json` covering all 19 Decision-0015 models, 4 sources, 8 cities, and 8-panel `bodyPaint`, added `src/data/cars.dataset.test.ts`, and updated docs; verified `data:cars`, `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-21 | Gemini / Antigravity | T8: Implemented `src/data/repositories/carRepository.ts` (`CarRepository`, `CarRepositoryError`, `StaticCarRepository` with lazy `cars.json` dynamic import, per-row `carSchema` validation, frozen in-memory cache, concurrent `list()` deduplication, and error retry eviction) with unit tests in `src/data/repositories/carRepository.test.ts` and updated docs; verified `test:coverage`, `typecheck`, and `lint`. |
+| 2026-12-26 | Gemini / Antigravity | T9: Implemented `src/lib/filters/carSynonyms.ts` and `src/lib/filters/applyFilters.ts` (`summarizeBodyPaint`, `matchesBodyCondition`, `matchesFilters`, `applyFilters`, `countBySource`) handling Persian/English brand, city, model & gearbox synonyms (`تارا اتومات`, `هایما اس ۷`, `207i`, `MVM X22 Pro`, `Tehran`) with unit & 170-car `< 5 ms` benchmark tests in `src/lib/filters/applyFilters.test.ts` and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
