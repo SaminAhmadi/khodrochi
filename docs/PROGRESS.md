@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T14 done)
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T15 done)
 - **Last updated:** 2026-12-27
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T13 committed (`a6a3fdd` … `92e4942`); T14 (`FilterChipBar` + `EmptyResults` in `/ui-kit`) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T14 committed (`a6a3fdd` … `0dde735`); T15 (`RoadTracker` in `/ui-kit`) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T14 on `develop`.
-2. **T15** — `RoadTracker` in `/ui-kit` (see [search.md task list](features/search.md#task-list)).
-3. Continue T16 → T19 in order, one review + commit each.
+1. Commit T15 on `develop`.
+2. **T16** — `SearchResultBlock` + `useSearchResults` in `/ui-kit` (see [search.md task list](features/search.md#task-list)).
+3. Continue T17 → T19 in order, one review + commit each.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -53,3 +53,4 @@
 | 2026-12-27 | Gemini / Antigravity | T12: Built Phase 4 vector visuals `CarSilhouette` (`neutral`/`blue`/`green`/`amber` + `mirrored`) and 8-panel 2D `BodyPaintMap` (WCAG 1.4.1 non-color dashed/cross cues, Persian `describeBodyPaint` `aria-label`, `sm`/`md` + legend) with component tests and `/ui-kit` showcase; deepened `--green` (`#0A756A`) and `--amber` (`#9A5C04`) for WCAG 2.2 AA contrast (`E-004`). Verified `typecheck`, `lint`, `test:coverage` (36 files, 323 tests), `next build`, `/ui-kit` Playwright + axe QA (0 violations at 360 px & 1440 px), and `test:e2e` (4/4). |
 | 2026-12-27 | Gemini / Antigravity | T13: Built `CarCard` + `CarCardSkeleton` (FR-23: full Persian digits including `X۲۲ پرو`, spoken Toman price, Shamsi year + mileage, city + gearbox, platform `Badge`, `BodyPaintMap`, green/amber `matchReason` pill) and RTL `snap-x` `CarCarousel` (keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End` scroll region, `44×44 px` step controls, reduced-motion instant scroll, `aria-busy` skeleton state) with component tests and `SearchUiShowcase` in `/ui-kit`; verified `typecheck`, `lint`, `test:coverage` (38 files, 331 tests), `next build`, and `/ui-kit` Playwright + axe QA (0 violations & 0 overflow at 360 px & 1440 px). |
 | 2026-12-27 | Gemini / Antigravity | T14: Upgraded `Chip` (`action` & `removable`) to `≥ 44×44 px` single-button touch targets with React 19 `ref`; built `FilterChipBar` (FR-22 / Decision 0017: all 8 filter icons, «بازگردانی فیلترها», live `aria-live` Persian count, deterministic remove/restore focus restoration) and `EmptyResults` (FR-25: `RelaxSuggestion` CTA + fallback clear action) with tests and `FilterChipShowcase` in `/ui-kit`; verified `typecheck`, `lint`, `test:coverage` (40 files, 337 tests), `next build`, and `/ui-kit` Playwright + axe QA (0 violations, `≥ 44 px` targets & focus flow verified at 360 px & 1440 px). |
+| 2026-12-27 | Gemini / Antigravity | T15: Added `.khodrochi-road-lane` CSS tokens and built 4-station `RoadTracker` (FR-20 / E5: `دیوار` → `باما` → `شیپور` → `خودرو ۴۵`, real `PerSourceCounts`, step-by-step `CarSilhouette` drive + ease-out tick-up, loading & reduced-motion static states, `sr-only` `aria-live` summary) with tests and `RoadTrackerShowcase` in `/ui-kit`; verified `typecheck`, `lint`, `test:coverage` (41 files, 342 tests), `next build`, and `/ui-kit` Playwright + axe QA (0 violations & 4-station non-overlapping RTL layout at 360 px & 1440 px). |

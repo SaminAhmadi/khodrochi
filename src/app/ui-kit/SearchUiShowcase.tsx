@@ -7,6 +7,7 @@ import {
 import { CarSilhouette } from "@/features/search/components/CarSilhouette";
 import type { Car } from "@/lib/schemas/car.schema";
 import { FilterChipShowcase } from "./FilterChipShowcase";
+import { RoadTrackerShowcase } from "./RoadTrackerShowcase";
 
 const CLEAN_PANELS: Car["bodyPaint"] = {
   hood: "original",
@@ -224,6 +225,8 @@ export function SearchUiShowcase() {
         </Card>
       </section>
       <FilterChipShowcase cars={SHOWCASE_CARS} />
+
+      <RoadTrackerShowcase />
     </div>
   );
 }

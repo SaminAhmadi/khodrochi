@@ -131,6 +131,24 @@
   }
 }
 
+@keyframes khodrochi-road-lane {
+  to {
+    background-position-x: -28px;
+  }
+}
+
+.khodrochi-road-lane {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--card) 0 14px,
+    transparent 14px 28px
+  );
+}
+
+.khodrochi-road-lane-moving {
+  animation: khodrochi-road-lane 0.5s linear infinite;
+}
+
 .khodrochi-stream-cursor::after {
   content: "";
   display: inline-block;
