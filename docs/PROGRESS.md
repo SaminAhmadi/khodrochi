@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T11 done)
-- **Last updated:** 2026-12-26
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T12 done)
+- **Last updated:** 2026-12-27
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T10 committed (`a6a3fdd` … `9a0b1e8`); T11 (`describeFilters` + `relaxSuggestion`) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T11 committed (`a6a3fdd` … `28833b7`); T12 (`CarSilhouette` + `BodyPaintMap` in `/ui-kit`) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T11 on `develop`.
-2. **T12** — `CarSilhouette` + `BodyPaintMap` in `/ui-kit` (start of Phase 4 UI, see [search.md task list](features/search.md#task-list)).
-3. Continue T13 → T19 in order, one review + commit each.
+1. Commit T12 on `develop`.
+2. **T13** — `CarCard` + `CarCarousel` in `/ui-kit` (see [search.md task list](features/search.md#task-list)).
+3. Continue T14 → T19 in order, one review + commit each.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -50,3 +50,4 @@
 | 2026-12-26 | Gemini / Antigravity | T9: Implemented `src/lib/filters/carSynonyms.ts` and `src/lib/filters/applyFilters.ts` (`summarizeBodyPaint`, `matchesBodyCondition`, `matchesFilters`, `applyFilters`, `countBySource`) handling Persian/English brand, city, model & gearbox synonyms (`تارا اتومات`, `هایما اس ۷`, `207i`, `MVM X22 Pro`, `Tehran`) with unit & 170-car `< 5 ms` benchmark tests in `src/lib/filters/applyFilters.test.ts` and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-26 | Gemini / Antigravity | T10: Implemented `src/lib/format/shamsiDate.ts` (`dateToShamsiYear`), `src/lib/filters/relevance.ts` (`RELEVANCE_CONFIG` balanced for body/mileage > recency, whole-day recency, integer 0–100 `scoreRelevance`, `sortByRelevance` with working M4 `secondaryScore` tie-breaks), and `src/lib/filters/searchCars.ts` (`searchCars` outcome) with unit & dataset tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
 | 2026-12-26 | Claude Opus & Gemini / Antigravity | T11: Completed Phase 3 search logic with `src/lib/filters/describeFilters.ts` (Persian-only `describeFilterChips`, `removeFilterChip`, `removeFilterChips`, `hasFiltersChanged`, `buildMatchReason`) and `src/lib/filters/relaxSuggestion.ts` (single/pair constraint relaxation + `cheapestPriceToman` budget guidance, wired into `searchCars`) + unit tests and updated docs; verified `typecheck`, `lint`, and `test:coverage`. |
+| 2026-12-27 | Gemini / Antigravity | T12: Built Phase 4 vector visuals `CarSilhouette` (`neutral`/`blue`/`green`/`amber` + `mirrored`) and 8-panel 2D `BodyPaintMap` (WCAG 1.4.1 non-color dashed/cross cues, Persian `describeBodyPaint` `aria-label`, `sm`/`md` + legend) with component tests and `/ui-kit` showcase; deepened `--green` (`#0A756A`) and `--amber` (`#9A5C04`) for WCAG 2.2 AA contrast (`E-004`). Verified `typecheck`, `lint`, `test:coverage` (36 files, 323 tests), `next build`, `/ui-kit` Playwright + axe QA (0 violations at 360 px & 1440 px), and `test:e2e` (4/4). |

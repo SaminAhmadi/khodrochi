@@ -33,8 +33,8 @@ Synced 1:1 with `src/app/globals.css` (`:root` + `@theme inline`) and previewabl
 | | `--card` | `#FFFFFF` | Cards, composer, modal sheets |
 | | `--line` / `--line-strong` | `#E2E6ED` / `#C4CEDF` | Hairline borders / hover borders |
 | **Brand** | `--blue` / `--blue-soft` | `#2348E8` / `#E9EEFF` | Brand mark, AI avatar, focus rings, active CTAs |
-| **Status** | `--green` / `--green-soft` | `#0E9384` / `#E3F5F2` | Original paint (*بی‌رنگ*), good deal, verified |
-| | `--amber` / `--amber-soft` / `--amber-line` | `#C97A06` / `#FDF1DC` / `#F3D9A6` | Painted panels (*رنگ‌شدگی*), caution chips |
+| **Status** | `--green` / `--green-soft` | `#0A756A` / `#E3F5F2` | Original paint (*بی‌رنگ*), good deal, verified (WCAG 2.2 AA ≥ 4.5:1) |
+| | `--amber` / `--amber-soft` / `--amber-line` | `#9A5C04` / `#FDF1DC` / `#F3D9A6` | Painted panels (*رنگ‌شدگی*), caution chips (WCAG 2.2 AA ≥ 4.5:1) |
 | | `--danger` / `--danger-soft` | `#C8322B` / `#FDECEB` | API/network errors, retry states |
 | **Sources** | `--divar` / `--bama` / `--sheypoor` / `--khodro45` | `#C4302B` / `#2348E8` / `#7A3FE0` / `#C2410C` | Classifieds source badges & road stations |
 | **3D Studio** | `--sketch-paper` / `--sketch-ink` | `#F7F5EE` / `#1D2430` | Warm Colorfigures turntable canvas / hand-inked strokes |

@@ -21,6 +21,16 @@ Newest entries on top. If a lesson repeats, propose promoting it to a rule in `A
 
 <!-- Add entries below this line -->
 
+### E-004 — `--green` and `--amber` status tokens failed WCAG 2.2 AA text contrast
+- **Date:** 2026-12-27
+- **Area:** ui / tokens / accessibility
+- **Found by:** Playwright + `@axe-core/playwright` audit on `/ui-kit` (T12)
+- **Symptom:** Serious `color-contrast` violations on `/ui-kit` at `360px` and `1440px`: `--green` (`#0E9384`) scored `3.36:1` on `--green-soft` and `3.47:1` on `--paper`; `--amber` (`#C97A06`) scored `2.99:1` on `--amber-soft`, `3.06:1` on `--paper`, and `3.34:1` on `--card` (all below the `4.5:1` AA threshold for normal text).
+- **Root cause:** Initial prototype status colors were picked visually for fills/strokes and reused directly as foreground text colors on soft backgrounds without checking AA contrast.
+- **Fix:** Deepened `--green` (`#0E9384` → `#0A756A`: `4.94:1` on `--green-soft`, `5.11:1` on `--paper`, `5.58:1` on `--card`) and `--amber` (`#C97A06` → `#9A5C04`: `4.81:1` on `--amber-soft`, `4.92:1` on `--paper`, `5.38:1` on `--card`), preserving hue and saturation across `src/app/globals.css`, `design-reference/README.md`, and `design-reference/palette.html`.
+- **Prevention:** Run Playwright + `@axe-core/playwright` against `/ui-kit` and affected routes on every UI task, and check every new text/background token pair against `≥ 4.5:1` before committing.
+- **Related:** T12, WCAG 2.2 AA (1.4.3), `src/app/globals.css`, `design-reference/README.md`, `design-reference/palette.html`
+
 ### E-003 — Switching chats or starting a new chat mid-stream dropped the user's prompt
 - **Date:** 2026-12-15
 - **Area:** chat
