@@ -6,8 +6,7 @@ import { Card } from "@/components/ui/atoms/Card";
 import { DealScoreRing } from "@/components/ui/atoms/DealScoreRing";
 import { Skeleton } from "@/components/ui/atoms/Skeleton";
 import { TelemetryBox } from "@/components/ui/molecules/TelemetryBox";
-import { BodyPaintMap } from "@/features/search/components/BodyPaintMap";
-import { CarSilhouette } from "@/features/search/components/CarSilhouette";
+import { SearchUiShowcase } from "./SearchUiShowcase";
 import { UiKitPlayground } from "./UiKitPlayground";
 
 export const metadata: Metadata = {
@@ -144,79 +143,7 @@ export default function UiKitPage() {
 
       <UiKitPlayground />
 
-      <section aria-labelledby="car-visuals-heading" className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Card padding="lg">
-          <h2 id="car-visuals-heading" className="text-base font-extrabold text-ink">
-            سیلوئت جانبی خودرو
-          </h2>
-          <p className="mt-1 text-xs text-muted">
-            نگاره برداری مبتنی بر توکن‌ها برای سربرگ کارت خودرو و خودروی متحرک نوار جستجو
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="grid place-items-center rounded-sm border border-line bg-paper-subtle p-3">
-              <CarSilhouette tone="neutral" className="w-32" />
-              <span className="mt-1.5 text-xs font-semibold text-muted">پیش‌فرض کارت</span>
-            </div>
-            <div className="grid place-items-center rounded-sm border border-line bg-blue-soft p-3">
-              <CarSilhouette tone="blue" mirrored className="w-28" />
-              <span className="mt-1.5 text-xs font-semibold text-blue">مسیر جستجو</span>
-            </div>
-            <div className="grid place-items-center rounded-sm border border-line bg-green-soft p-3">
-              <CarSilhouette tone="green" className="w-32" />
-              <span className="mt-1.5 text-xs font-semibold text-green">بی‌رنگ</span>
-            </div>
-            <div className="grid place-items-center rounded-sm border border-line bg-amber-soft p-3">
-              <CarSilhouette tone="amber" className="w-32" />
-              <span className="mt-1.5 text-xs font-semibold text-amber">دارای رنگ‌شدگی</span>
-            </div>
-          </div>
-        </Card>
-
-        <Card padding="lg">
-          <h2 className="text-base font-extrabold text-ink">
-            نقشه ۸ ناحیه‌ای رنگ بدنه
-          </h2>
-          <p className="mt-1 text-xs text-muted">
-            تفکیک رنگ، خط‌چین و علامت ضربدر برای دسترس‌پذیری بدون اتکا به رنگ
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-            <BodyPaintMap
-              size="md"
-              showLegend
-              bodyPaint={{
-                hood: "painted",
-                roof: "original",
-                trunk: "original",
-                fl: "original",
-                fr: "painted",
-                rl: "original",
-                rr: "replaced",
-                pillars: "original",
-              }}
-            />
-            <div className="flex items-end gap-3 rounded-sm border border-line bg-paper px-3.5 py-3">
-              <div className="flex flex-col items-center gap-1.5">
-                <BodyPaintMap bodyPaint={{}} size="sm" />
-                <span className="text-[11px] font-semibold text-green">فابریک</span>
-              </div>
-              <div className="flex flex-col items-center gap-1.5">
-                <BodyPaintMap
-                  bodyPaint={{ fl: "painted", rr: "painted" }}
-                  size="sm"
-                />
-                <span className="text-[11px] font-semibold text-amber">۲ لکه</span>
-              </div>
-              <div className="flex flex-col items-center gap-1.5">
-                <BodyPaintMap
-                  bodyPaint={{ hood: "replaced", pillars: "painted" }}
-                  size="sm"
-                />
-                <span className="text-[11px] font-semibold text-danger">ستون و تعویض</span>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </section>
+      <SearchUiShowcase />
     </main>
   );
 }
