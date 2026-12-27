@@ -6,6 +6,7 @@ import {
 } from "@/features/search/components/CarCarousel";
 import { CarSilhouette } from "@/features/search/components/CarSilhouette";
 import type { Car } from "@/lib/schemas/car.schema";
+import { FilterChipShowcase } from "./FilterChipShowcase";
 
 const CLEAN_PANELS: Car["bodyPaint"] = {
   hood: "original",
@@ -94,6 +95,10 @@ const SHOWCASE_CAROUSEL_ITEMS: readonly CarCarouselItem[] = [
     matchReason: "در محدوده بودجه · اصفهان",
   },
 ];
+
+const SHOWCASE_CARS: readonly Car[] = SHOWCASE_CAROUSEL_ITEMS.map(
+  (item) => item.car,
+);
 
 export function SearchUiShowcase() {
   return (
@@ -218,6 +223,7 @@ export function SearchUiShowcase() {
           </div>
         </Card>
       </section>
+      <FilterChipShowcase cars={SHOWCASE_CARS} />
     </div>
   );
 }

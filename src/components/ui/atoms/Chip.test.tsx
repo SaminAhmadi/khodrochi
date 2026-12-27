@@ -1,30 +1,48 @@
+import { createRef } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { Chip } from "./Chip";
 
 describe("Chip", () => {
-  it("invokes onClick in action mode", async () => {
+  it("invokes onClick in action mode with >= 44px touch target classes and forwards buttonRef", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
+    const ref = createRef<HTMLButtonElement>();
 
-    render(<Chip label="آگهی‌های هر دو رو نشون بده" onClick={onClick} />);
-    await user.click(
-      screen.getByRole("button", { name: "آگهی‌های هر دو رو نشون بده" }),
+    render(
+      <Chip label="آگهی‌های هر دو رو نشون بده" onClick={onClick} ref={ref} />,
     );
+    const button = screen.getByRole("button", {
+      name: "آگهی‌های هر دو رو نشون بده",
+    });
+    expect(button).toHaveClass("min-h-11", "min-w-11");
+    expect(ref.current).toBe(button);
 
+    await user.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("invokes onRemove with an accessible Persian remove button in removable mode", async () => {
+  it("invokes onRemove with an accessible >= 44px Persian button and forwards buttonRef in removable mode", async () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();
+    const ref = createRef<HTMLButtonElement>();
 
-    render(<Chip variant="removable" label="بی‌رنگ" onRemove={onRemove} />);
+    render(
+      <Chip
+        variant="removable"
+        label="بی‌رنگ"
+        onRemove={onRemove}
+        ref={ref}
+      />,
+    );
 
     expect(screen.getByText("بی‌رنگ")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "حذف فیلتر بی‌رنگ" }));
+    const button = screen.getByRole("button", { name: "حذف فیلتر بی‌رنگ" });
+    expect(button).toHaveClass("min-h-11", "min-w-11");
+    expect(ref.current).toBe(button);
 
+    await user.click(button);
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -12,12 +12,15 @@ type ActionChipProps = BaseChipProps & {
   variant?: "action";
   onClick?: () => void;
   disabled?: boolean;
+  ref?: Ref<HTMLButtonElement>;
 };
 
 type RemovableChipProps = BaseChipProps & {
   variant: "removable";
   onRemove: () => void;
   removeLabel?: string;
+  disabled?: boolean;
+  ref?: Ref<HTMLButtonElement>;
 };
 
 type CautionChipProps = BaseChipProps & {
@@ -49,50 +52,69 @@ export function Chip(props: ChipProps) {
   }
 
   if (props.variant === "removable") {
+    const {
+      ref,
+      onRemove,
+      disabled,
+      removeLabel,
+      label,
+      icon,
+      className,
+    } = props;
+
     return (
-      <span
+      <button
+        ref={ref}
+        type="button"
+        onClick={onRemove}
+        disabled={disabled}
+        aria-label={removeLabel ?? `حذف فیلتر ${label}`}
         className={cn(
-          "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-card ps-3 pe-1.5 py-1 text-xs font-semibold text-ink",
-          props.className,
+          "group inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full border border-line bg-card ps-3.5 pe-2 py-1.5 text-xs font-semibold text-ink cursor-pointer select-none",
+          "transition-[transform,border-color,background-color] duration-150 ease-glide",
+          "hover:border-line-strong active:scale-[0.97]",
+          "disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100",
+          className,
         )}
       >
-        {props.icon && (
+        {icon && (
           <span className="inline-flex shrink-0 text-blue" aria-hidden="true">
-            {props.icon}
+            {icon}
           </span>
         )}
-        <span>{props.label}</span>
-        <button
-          type="button"
-          onClick={props.onRemove}
-          aria-label={props.removeLabel ?? `حذف فیلتر ${props.label}`}
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-paper text-muted transition-colors duration-150 hover:bg-ink hover:text-card cursor-pointer"
+        <span>{label}</span>
+        <span
+          aria-hidden="true"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-paper text-muted transition-colors duration-150 group-hover:bg-ink group-hover:text-card"
         >
           <X className="h-3 w-3" aria-hidden="true" />
-        </button>
-      </span>
+        </span>
+      </button>
     );
   }
 
+  const { ref, onClick, disabled, label, icon, className } = props;
+
   return (
     <button
+      ref={ref}
       type="button"
-      onClick={props.onClick}
-      disabled={props.disabled}
+      onClick={onClick}
+      disabled={disabled}
       className={cn(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink cursor-pointer",
+        "inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink cursor-pointer select-none",
         "transition-[transform,border-color,background-color,color] duration-150 ease-glide",
         "hover:border-blue hover:bg-blue-soft hover:text-blue active:scale-[0.97]",
-        "disabled:opacity-45 disabled:cursor-not-allowed",
-        props.className,
+        "disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100",
+        className,
       )}
     >
-      {props.icon && (
+      {icon && (
         <span className="inline-flex shrink-0" aria-hidden="true">
-          {props.icon}
+          {icon}
         </span>
       )}
-      <span>{props.label}</span>
+      <span>{label}</span>
     </button>
   );
 }
