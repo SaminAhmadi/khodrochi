@@ -5,18 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T16 done)
-- **Last updated:** 2026-12-27
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T17 done)
+- **Last updated:** 2026-12-28
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T15 committed (`a6a3fdd` … `78e0ffb`); T16 (`SearchResultBlock` + `useSearchResults` in `/ui-kit`) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T16 committed (`a6a3fdd` … `cbc7783`); T17 (`extractFilters` rule-based Persian parser) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T16 on `develop`.
-2. **T17** — `extractFilters` rule-based Persian prompt stub (see [search.md task list](features/search.md#task-list)).
-3. Continue T18 → T19 in order, one review + commit each.
+1. Commit T17 on `develop`.
+2. **T18** — Wire search into the main chat (`/`: `originalFilters` in `chatMessageSchema`, mock responder returns filters, `MessageBubble` renders `SearchResultBlock`, persisted chip edits across reload, and updated landing copy per Decision 0015).
+3. **T19** — E2E search flows + axe + Lighthouse; close M2.
 4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -55,3 +55,4 @@
 | 2026-12-27 | Gemini / Antigravity | T14: Upgraded `Chip` (`action` & `removable`) to `≥ 44×44 px` single-button touch targets with React 19 `ref`; built `FilterChipBar` (FR-22 / Decision 0017: all 8 filter icons, «بازگردانی فیلترها», live `aria-live` Persian count, deterministic remove/restore focus restoration) and `EmptyResults` (FR-25: `RelaxSuggestion` CTA + fallback clear action) with tests and `FilterChipShowcase` in `/ui-kit`; verified `typecheck`, `lint`, `test:coverage` (40 files, 337 tests), `next build`, and `/ui-kit` Playwright + axe QA (0 violations, `≥ 44 px` targets & focus flow verified at 360 px & 1440 px). |
 | 2026-12-27 | Gemini / Antigravity | T15: Added `.khodrochi-road-lane` CSS tokens and built 4-station `RoadTracker` (FR-20 / E5: `دیوار` → `باما` → `شیپور` → `خودرو ۴۵`, real `PerSourceCounts`, step-by-step `CarSilhouette` drive + ease-out tick-up, loading & reduced-motion static states, `sr-only` `aria-live` summary) with tests and `RoadTrackerShowcase` in `/ui-kit`; verified `typecheck`, `lint`, `test:coverage` (41 files, 342 tests), `next build`, and `/ui-kit` Playwright + axe QA (0 violations & 4-station non-overlapping RTL layout at 360 px & 1440 px). |
 | 2026-12-27 | Claude Opus & Gemini / Antigravity | T16: Completed Phase 4 Search UI with `useSearchResults`, `SearchResultBlock`, `src/features/search/index.ts`, and `SearchResultBlockShowcase` in `/ui-kit` (composing T12–T15 over lazy `CarRepository`, loading/error/empty/results states, controlled & uncontrolled filters, and E4 client-only `useMemo` re-filtering); verified `typecheck`, `lint`, `test:coverage` (43 files, 350 tests), `next build`, and `/ui-kit` Playwright + axe QA across results, empty, and error-retry presets at 360 px & 1440 px. |
+| 2026-12-28 | Gemini / Antigravity | T17: Implemented pure rule-based Persian filter extractor `src/lib/filters/extractFilters.ts` (+ `extractFilters.patterns.ts` & 25-case `extractFilters.test.ts`) covering the 4 landing prompts and 20+ Persian/Finglish buyer prompts across all 19 Decision-0015 models, 8 brands, 8 cities, gearbox, body condition, `parsePrice`-backed budget bounds/ranges, Shamsi years, and kilometer mileage; verified `typecheck`, `lint`, and `test:coverage` (44 files, 375 tests, `lib/filters` at 99.57% statements). |
