@@ -1,14 +1,27 @@
 "use client";
 
 import { useCallback } from "react";
+import dynamic from "next/dynamic";
 import { AlertCircle } from "lucide-react";
 import { BrandMark } from "@/components/ui/atoms/Avatar";
 import type { CarRepository } from "@/data/repositories/carRepository";
-import { SearchResultBlock } from "@/features/search";
+import type { SearchResultBlockProps } from "@/features/search";
 import { cn } from "@/lib/cn";
 import type { SearchFilterCriteria } from "@/lib/filters/applyFilters";
 import type { ChatMessage } from "@/lib/schemas/chat.schema";
 import { CHAT_ABORTED_LABEL } from "../constants";
+
+const SearchResultBlock = dynamic<SearchResultBlockProps>(
+  () => import("@/features/search").then((mod) => mod.SearchResultBlock),
+  {
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="min-h-[220px] animate-pulse rounded-md border border-line bg-card/60"
+      />
+    ),
+  },
+);
 
 export type MessageBubbleProps = {
   message: ChatMessage;

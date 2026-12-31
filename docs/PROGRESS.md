@@ -5,17 +5,17 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T18 done)
+- **Milestone:** M1 — Chat shell ✅ · M2 — Data + search ✅ · next: **M3 — AI routing**
 - **Last updated:** 2026-12-31
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T17 committed (`a6a3fdd` … `a2ba5a0`); T18 (`/` chat search wiring, `originalFilters`, persisted chip edits across reload, and Decision-0015 landing copy) verified and awaiting commit approval.
+- **M2 — Data + search complete (T0–T19 done).** Feature summary, bundle metrics, and Lighthouse results live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T18 committed (`a6a3fdd` … `bf73cae`); T19 (search E2E + axe, `E-005` LCP/bundle optimization, Lighthouse mobile audit, M2 closeout) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T18 on `develop`.
-2. **T19** — E2E search flows + axe + Lighthouse; close M2.
+1. Commit T19 on `develop` (closing **M2 — Data + search**).
+2. Plan & start **M3 — AI routing** (FR-10 … FR-13, OpenRouter client + Zod structured intent/filter pipeline, streaming `/api/chat`, `qa` & `off_topic` guardrails FR-40/41, 30-prompt Persian eval runner).
 3. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
@@ -56,3 +56,4 @@
 | 2026-12-27 | Claude Opus & Gemini / Antigravity | T16: Completed Phase 4 Search UI with `useSearchResults`, `SearchResultBlock`, `src/features/search/index.ts`, and `SearchResultBlockShowcase` in `/ui-kit` (composing T12–T15 over lazy `CarRepository`, loading/error/empty/results states, controlled & uncontrolled filters, and E4 client-only `useMemo` re-filtering); verified `typecheck`, `lint`, `test:coverage` (43 files, 350 tests), `next build`, and `/ui-kit` Playwright + axe QA across results, empty, and error-retry presets at 360 px & 1440 px. |
 | 2026-12-28 | Gemini / Antigravity | T17: Implemented pure rule-based Persian filter extractor `src/lib/filters/extractFilters.ts` (+ `extractFilters.patterns.ts` & 25-case `extractFilters.test.ts`) covering the 4 landing prompts and 20+ Persian/Finglish buyer prompts across all 19 Decision-0015 models, 8 brands, 8 cities, gearbox, body condition, `parsePrice`-backed budget bounds/ranges, Shamsi years, and kilometer mileage; verified `typecheck`, `lint`, and `test:coverage` (44 files, 375 tests, `lib/filters` at 99.57% statements). |
 | 2026-12-31 | Gemini / Antigravity | T18: Wired search end-to-end into main chat (`/`): added backward-compatible `originalFilters` to `chatMessageSchema`, updated landing tile/placeholders per Decision 0015 and wired `extractFilters` into `buildMockReply`, persisted chip remove/restore/relax edits across reload & streaming in `sessionHelpers` + `useChatShell` (with live-vs-restored `animateRoad` and no-scroll-jump chip edits), and rendered `SearchResultBlock` in `MessageBubble` with unit/component/integration/E2E tests; verified `typecheck`, `lint`, `test:coverage` (45 files, 386 tests), `next build`, `test:e2e` (4/4 + axe), and live browser QA at `360px` & `1440px`. |
+| 2026-12-31 | Gemini / Antigravity | T19 (closed M2): Fixed Slow-4G LCP & TBT (`E-005`: 2-weight critical `next/font/local` preload in `src/app/layout.tsx`, `next/dynamic` `SearchResultBlock` in `MessageBubble.tsx`, dynamic `mockResponder.ts`), added `tests/e2e/helpers.ts` & `tests/e2e/search.spec.ts` (E4 zero-network chip edits, E5 station count sum, E6 `≥ 44px` targets & `prefers-reduced-motion`, FR-25 empty-result relaxation, reload restore), and closed M2 across `docs/features/search.md`, `docs/ERRORS.md`, `docs/PRD.md`, and `docs/PROGRESS.md`; verified `typecheck`, `lint`, `test:coverage` (45 files, 386 tests), `next build`, `test:e2e` (10/10 + axe at `360px` & `1440px`), and production mobile Lighthouse (`Performance 94`, `Accessibility 100`, `Best Practices 100`, `SEO 100`, `LCP 1.7s`, `CLS 0.001`). |

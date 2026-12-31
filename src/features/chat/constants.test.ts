@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  buildMockReply,
-  LANDING_SUGGESTIONS,
-  TYPEWRITER_PLACEHOLDERS,
-} from "./constants";
+import { LANDING_SUGGESTIONS, TYPEWRITER_PLACEHOLDERS } from "./constants";
+import { buildMockReply } from "./lib/mockResponder";
 
 describe("landing copy (Decision 0015)", () => {
   it("uses late-1405 realistic Toman budgets in the search tile and typewriter placeholders", () => {

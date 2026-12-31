@@ -67,7 +67,7 @@ describe("MessageBubble", () => {
     );
 
     expect(
-      screen.getByRole("region", { name: "نتایج جستجوی خودرو" }),
+      await screen.findByRole("region", { name: "نتایج جستجوی خودرو" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("آگهی‌ها با شرط‌هات بررسی شدند."),

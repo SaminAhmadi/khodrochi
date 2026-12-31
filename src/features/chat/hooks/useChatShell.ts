@@ -7,7 +7,7 @@ import type { SearchFilterCriteria } from "@/lib/filters/applyFilters";
 import { prefersReducedMotion } from "@/lib/motion";
 import { searchFiltersSchema } from "@/lib/schemas/car.schema";
 import { MAX_USER_MESSAGE_LENGTH, type ChatMessage, type ChatSession } from "@/lib/schemas/chat.schema";
-import { buildMockReply, CHAT_ERROR_COPY, type MockReply } from "../constants";
+import { CHAT_ERROR_COPY, type MockReply } from "../constants";
 import {
   applyInFlightFilterEdit,
   buildInitialReplyMeta,
@@ -37,6 +37,7 @@ const DEFAULT_WORD_DELAY_MS = 28;
 const EMPTY_LIVE_IDS: ReadonlySet<string> = new Set();
 
 async function defaultResponder(prompt: string): Promise<MockReply> {
+  const { buildMockReply } = await import("../lib/mockResponder");
   return buildMockReply(prompt);
 }
 

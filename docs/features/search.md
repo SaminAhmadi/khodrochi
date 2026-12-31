@@ -1,6 +1,6 @@
 # Feature: Search (M2 — Data + Search)
 
-- **Status:** in progress
+- **Status:** done
 - **PRD:** FR-12, FR-20, FR-21, FR-22, FR-23, FR-24 (partial, see [0013](../decisions/0013-relevance-sort-before-deal-score.md)), FR-25 · **Milestone:** M2
 - **Owner / agents:** Samin Arab Ahmadi + Claude Opus / Antigravity (plan)
 
@@ -72,7 +72,7 @@ Each task = one review + one commit on `develop`.
 | T16 | `SearchResultBlock` + `useSearchResults` | done |
 | T17 | `extractFilters` stub (temporary until M3) | done |
 | T18 | Wire into chat (`originalFilters`, responder, `MessageBubble`, history rebuild, landing copy) | done |
-| T19 | E2E search flows + axe + Lighthouse; close M2 | todo |
+| T19 | E2E search flows + axe + Lighthouse; close M2 | done |
 
 ## Files
 
@@ -92,14 +92,29 @@ Each task = one review + one commit on `develop`.
 - `src/features/search/components/RoadTracker.tsx` (+ `RoadTracker.test.tsx`), `src/app/globals.css`, `src/app/ui-kit/RoadTrackerShowcase.tsx` — FR-20 / E5 4-platform search progress road tracker (`دیوار` → `باما` → `شیپور` → `خودرو ۴۵` aligned on a non-overlapping 4-column RTL grid, token-driven `.khodrochi-road-lane` animation, step-by-step `CarSilhouette` drive + ease-out count tick-up, instant static fallback for `animate={false}` and `prefers-reduced-motion`, loading state, and `sr-only` `aria-live="polite"` summary `buildRoadTrackerSummary`).
 - `src/features/search/hooks/useSearchResults.ts` (+ `useSearchResults.test.tsx`), `src/features/search/components/SearchResultBlock.tsx` (+ `SearchResultBlock.test.tsx`), `src/features/search/index.ts`, `src/features/search/testFixtures.ts`, `src/app/ui-kit/SearchResultBlockShowcase.tsx` — end-to-end client-side search hook & organism composing `RoadTracker`, optional FR-21 `summary`, `FilterChipBar`, and `CarCarousel` / `EmptyResults` + retryable `StateCard` load error, supporting controlled & uncontrolled filters, Decision-0014 clock injection, `useMemo` re-filtering with 0 repository/network calls (E4), public feature barrel, and live 170-car `/ui-kit` showcase.
 - `src/lib/filters/extractFilters.ts`, `src/lib/filters/extractFilters.patterns.ts` (+ `src/lib/filters/extractFilters.test.ts`) — deterministic rule-based Persian/Finglish `extractFilters(prompt)` parser (placed in `src/lib/filters/` for cross-feature & server reuse) extracting all 19 Decision-0015 models, 8 brands, 8 cities, gearbox, body condition, `parsePrice`-backed budget ceilings/floors/ranges (including shared trailing units), 2- and 4-digit Shamsi year ranges/bounds, and zero/low/numeric kilometer mileage ceilings, validated through `searchFiltersSchema`.
-- `src/lib/schemas/chat.schema.ts` (+ `chat.schema.test.ts`), `src/features/chat/constants.ts` (+ `constants.test.ts`), `src/features/chat/lib/sessionHelpers.ts` (+ `sessionHelpers.test.ts`), `src/features/chat/hooks/useChatShell.ts`, `src/features/chat/components/MessageBubble.tsx` (+ `MessageBubble.test.tsx`), `src/features/chat/components/MessageList.tsx` (+ `MessageList.test.tsx`), `src/features/chat/components/ChatShell.tsx` (+ `ChatShell.test.tsx`), `tests/e2e/chat-shell.spec.ts` — `/` chat search integration: backward-compatible `originalFilters` on `chatMessageSchema` (Decisions 0011 & 0017), Decision-0015 landing copy (`«اتومات بی‌رنگ زیر ۴ میلیارد تو تهران»`, `«با ۲ میلیارد چی بخرم؟»`), `extractFilters`-backed `buildMockReply`, persisted mid-stream & post-stream chip edits, `liveMessageIds`-gated `RoadTracker` animation (live drive vs. static restored history), no-scroll-jump chip edits, and `SearchResultBlock` inside `MessageBubble`.
-
-_Remaining files planned — filled in as tasks land._ See [ARCHITECTURE.md](../ARCHITECTURE.md) for target folders (`src/lib/{text,price,filters}`, `src/data/`, `src/features/search/`, `scripts/`).
+- `src/lib/schemas/chat.schema.ts` (+ `chat.schema.test.ts`), `src/features/chat/constants.ts` (+ `constants.test.ts`), `src/features/chat/lib/mockResponder.ts`, `src/features/chat/lib/sessionHelpers.ts` (+ `sessionHelpers.test.ts`), `src/features/chat/hooks/useChatShell.ts`, `src/features/chat/components/MessageBubble.tsx` (+ `MessageBubble.test.tsx`), `src/features/chat/components/MessageList.tsx` (+ `MessageList.test.tsx`), `src/features/chat/components/ChatShell.tsx` (+ `ChatShell.test.tsx`) — `/` chat search integration: backward-compatible `originalFilters` on `chatMessageSchema` (Decisions 0011 & 0017), Decision-0015 landing copy (`«اتومات بی‌رنگ زیر ۴ میلیارد تو تهران»`, `«با ۲ میلیارد چی بخرم؟»`), on-demand `extractFilters`-backed `mockResponder`, persisted mid-stream & post-stream chip edits, `liveMessageIds`-gated `RoadTracker` animation (live drive vs. static restored history), no-scroll-jump chip edits, and `next/dynamic`-split `SearchResultBlock` inside `MessageBubble`.
+- `src/app/layout.tsx`, `tests/e2e/helpers.ts`, `tests/e2e/chat-shell.spec.ts`, `tests/e2e/search.spec.ts` — 2-weight critical `next/font/local` preload split (`Regular 400` + `Black 900`, `E-005`) and multi-viewport (`360×780` & `1440×900`) Playwright + `@axe-core/playwright` E2E specs covering landing/chat shell, 4-platform `RoadTracker` count parity (E5), `≥ 44 px` targets & `prefers-reduced-motion` (E6), zero-network chip removal/restore (E4), reload persistence (0011, 0017), and FR-25 empty-result relaxation.
 
 ## Tests
 
-- **Completed:** unit (`lib/text`, `lib/price`, `lib/format`, `lib/filters`, `cars.dataset`, `CarRepository`, `chat.schema`, `sessionHelpers`, `constants`), component (`CarSilhouette`, `BodyPaintMap`, `CarCard`, `CarCarousel`, `FilterChipBar`, `EmptyResults`, `RoadTracker`, `SearchResultBlock`, `MessageBubble`, `MessageList`), `ChatShell` integration (E4 client-side chip remove/restore with 0 responder/`fetch` calls, reload persistence of `filters` + `originalFilters`, static `RoadTracker` on reopened history), and M1/M2 `chat-shell.spec.ts` E2E + axe smoke at 360 / 1440 px.
-- **Remaining (T19):** dedicated Playwright E2E search flows (chip removal/restore, empty-state relaxation, history persistence) + axe + Lighthouse mobile audit.
+- **Unit & dataset (`npm run test:coverage` — 45 files, 386 tests):** `lib/text` (`100%`), `lib/price` (`99.4%`), `lib/format` (`100%`), `lib/filters` (`99.57%`), `lib/schemas` (`100%`), `cars.dataset` (170 listings, E1 + seed determinism), `CarRepository` (lazy chunk, cache dedup & failure eviction), `sessionHelpers`, and `mockResponder`.
+- **Component & `ChatShell` integration:** `CarSilhouette`, `BodyPaintMap`, `CarCard`, `CarCarousel`, `FilterChipBar`, `EmptyResults`, `RoadTracker`, `SearchResultBlock`, `MessageBubble`, `MessageList`, and `ChatShell` (E4 client-side chip remove/restore with 0 responder/`fetch` calls, reload persistence of `filters` + `originalFilters`, static `RoadTracker` on reopened history).
+- **Playwright E2E + `@axe-core/playwright` (`npm run test:e2e` — 10/10 passing across `mobile-360` `360×780` & `desktop-1440` `1440×900`):** `tests/e2e/chat-shell.spec.ts` and `tests/e2e/search.spec.ts` (0 serious/critical WCAG 2.2 AA violations, 0 horizontal overflow, E4 zero-network chip edits, E5 per-source count sum, E6 `≥ 44 px` touch targets & `prefers-reduced-motion`, FR-25 empty-result relaxation, reload persistence).
+- **Lighthouse mobile & bundle audit (`next build` + `next start` on `/`):**
+
+  | Metric | Baseline (pre-T19) | After T19 (`E-005` fix) | Budget ([PERFORMANCE.md](../PERFORMANCE.md)) |
+  | :--- | :--- | :--- | :--- |
+  | Lighthouse Performance | 79 (Lantern) | **94** (DevTools Slow-4G + 4× CPU) / 89 (Lantern) | ≥ 90 |
+  | Lighthouse Accessibility | 100 | **100** | ≥ 95 |
+  | Lighthouse Best Practices | 100 | **100** | ≥ 95 |
+  | Lighthouse SEO | 100 | **100** | ≥ 95 |
+  | LCP (mobile Slow 4G) | 4.1 s | **1.7 s** (`1,748 ms`, observed unthrottled `234 ms`) | ≤ 2.5 s |
+  | CLS | 0 | **0.001** | ≤ 0.1 |
+  | TTFB | 90 ms (loopback) | **80 ms** loopback / **560 ms** Slow-4G RTT | ≤ 0.8 s |
+  | TBT (Lantern / DevTools) | 322 ms | **155–168 ms** / 239 ms | — |
+  | Preloaded `<head>` fonts | 6 files (`239 KB`) | **2 files (`80 KB`: Regular 400 + Black 900)** | — |
+  | `/` initial JS (gzip) | `270.4 KB` (`854.7 KB` raw) | **`254.7 KB`** (`807.1 KB` raw; Next 16 + React 19 runtime = `172.8 KB` gz) | — |
+  | Lazy `cars.json` chunk | `6.5 KB` gz (`74.5 KB` raw) | **`6.5 KB` gz** (`74.5 KB` raw, loaded on first search only) | Decision 0010 |
 
 ## Known limitations / follow-ups
 
@@ -131,3 +146,4 @@ _Remaining files planned — filled in as tasks land._ See [ARCHITECTURE.md](../
 | 2026-12-27 | T16: built `useSearchResults`, `SearchResultBlock`, and `src/features/search/index.ts` (composing T12–T15 with loading/error/empty/results states and E4 client-only `useMemo` re-filtering) + tests and 170-car `/ui-kit` `SearchResultBlockShowcase`. | Claude Opus & Gemini / Antigravity |
 | 2026-12-28 | T17: added pure `src/lib/filters/extractFilters.ts` (+ `extractFilters.patterns.ts` & 25-case `extractFilters.test.ts`) covering all 4 landing prompts and 20+ Persian/Finglish search prompts across models, brands, cities, gearbox, paint, Toman prices, Shamsi years, and mileage. | Gemini / Antigravity |
 | 2026-12-31 | T18: wired search end-to-end into `/` chat (`originalFilters` in `chatMessageSchema`, Decision-0015 landing prompts/placeholders + `extractFilters`-backed `buildMockReply`, persisted chip edits across reload & streaming, live-vs-restored `animateRoad`, and `SearchResultBlock` inside `MessageBubble`) with unit, component, `ChatShell` integration, E2E + axe, and live 360 / 1440 px browser QA. | Gemini / Antigravity |
+| 2026-12-31 | T19 (M2 closed): split `next/font/local` to preload only `Regular 400` + `Black 900` (`E-005`), code-split `SearchResultBlock` (`next/dynamic`) and `mockResponder.ts` (`import()`), added `tests/e2e/helpers.ts` & `tests/e2e/search.spec.ts` (`10/10` E2E + axe passing at 360 / 1440 px), and verified mobile Lighthouse (`Performance 94`, `A11y 100`, `Best Practices 100`, `SEO 100`, `LCP 1.7 s`, `CLS 0.001`). | Gemini / Antigravity |

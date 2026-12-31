@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CarRepository } from "@/data/repositories/carRepository";
 import { LocalStorageChatHistoryRepository } from "@/data/repositories/chatHistory";
 import { carSchema, type Car } from "@/lib/schemas/car.schema";
-import { buildMockReply, CHAT_ABORTED_LABEL } from "../constants";
+import { CHAT_ABORTED_LABEL } from "../constants";
+import { buildMockReply } from "../lib/mockResponder";
 import { ChatShell } from "./ChatShell";
 
 const CLEAN_BODY = {

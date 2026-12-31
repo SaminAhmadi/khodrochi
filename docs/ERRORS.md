@@ -21,6 +21,16 @@ Newest entries on top. If a lesson repeats, propose promoting it to a rule in `A
 
 <!-- Add entries below this line -->
 
+### E-005 — Preloading all 6 Yekan Bakh weights + eager search JS inflated mobile LCP and TBT
+- **Date:** 2026-12-31
+- **Area:** performance / fonts / bundling
+- **Found by:** Lighthouse mobile audit on `/` (T19, Gemini / Antigravity)
+- **Symptom:** Baseline production mobile Lighthouse on `/` (`next build` + `next start`) scored `Performance: 79` (`LCP: 4.1 s`, `TBT: 322 ms`, `115 KiB` unused JS), missing the `Performance ≥ 90` and `LCP ≤ 2.5 s` budgets despite `Accessibility / Best Practices / SEO: 100` and `CLS: 0`.
+- **Root cause:** (1) A single `localFont` call in `src/app/layout.tsx` injected `<link rel="preload" as="font">` for all 6 `.woff2` weights (`~239 KB`, including unused `Light 300`), queueing `Regular 400` 5th on Slow 4G and causing a late font-swap LCP repaint on the hero paragraph. (2) Static imports of `SearchResultBlock` (in `MessageBubble.tsx`) and `buildMockReply` → `extractFilters`/`parsePrice` (in `constants.ts`) bundled interaction-only search code (`~48 KB` raw / `~16 KB` gzip) into the empty landing route. (Additionally, on `127.0.0.1` loopback, async hydration chunks finish before `234 ms` first paint, causing Lantern's `simulate` heuristic to overestimate LCP compared to real packet-level `--throttling-method=devtools`.)
+- **Fix:** Split `localFont` in `src/app/layout.tsx` using `declarations: [{ prop: "font-family", value: "yekanBakh" }]` so only `Regular (400)` and `Black (900)` preload in `<head>` (`~80 KB`, −67%) while `300/600/700/800` load via CSS `@font-face` (`preload: false`); moved `buildMockReply` to `src/features/chat/lib/mockResponder.ts` behind dynamic `import()` and lazy-loaded `SearchResultBlock` via `next/dynamic` in `MessageBubble.tsx`. Mobile Lighthouse (`--throttling-method=devtools`, Slow 4G + 4× CPU) improved to **Performance 94 · Accessibility 100 · Best Practices 100 · SEO 100** (`LCP: 1.7 s`, `CLS: 0.001`; Lantern TBT halved from `322 ms` → `155–168 ms`, score `79` → `89`).
+- **Prevention:** Preload only font weights rendered by above-the-fold LCP/headline text, load interaction-triggered intent blocks (`search`, `compare`, `guardrail`) via `next/dynamic`, and verify mobile Lighthouse with `--throttling-method=devtools` against `next start` before closing milestones.
+- **Related:** T19, `docs/PERFORMANCE.md`, `docs/features/search.md`, `src/app/layout.tsx`, `src/features/chat/components/MessageBubble.tsx`, `src/features/chat/lib/mockResponder.ts`
+
 ### E-004 — `--green` and `--amber` status tokens failed WCAG 2.2 AA text contrast
 - **Date:** 2026-12-27
 - **Area:** ui / tokens / accessibility

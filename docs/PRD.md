@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Owner** | Samin Arab Ahmadi |
 | **Status** | v1.0 (approved baseline) |
-| **Last updated** | 2026-12-13 |
+| **Last updated** | 2026-12-31 |
 | **Phase covered** | Phase 1 (MVP, mock data) + outlook for Phase 2 |
 | **Related** | [`design-reference/`](../design-reference/README.md) (approved UI, source of truth for visuals) |
 
@@ -191,8 +191,8 @@ All weights live in one config object (e.g. `src/lib/dealScore.config.ts`) and a
 | Milestone | Contents | Target |
 | :--- | :--- | :--- |
 | **M0 — Foundation** ✅ | Next.js, TS, Tailwind, Zod, OpenAI SDK, Framer Motion, Vazirmatn, RTL | Done |
-| **M1 — Chat shell** | FR-1 … FR-5 (static responses) | _TBD_ |
-| **M2 — Data + search** | `cars.json`, filtering, price normalization, FR-20 … FR-25 | _TBD_ |
+| **M1 — Chat shell** ✅ | FR-1 … FR-6 (static responses, history, DeleteAlert) | Done |
+| **M2 — Data + search** ✅ | `cars.json`, filtering, price normalization, FR-20 … FR-25 | Done |
 | **M3 — AI routing** | FR-10 … FR-13, streaming, guardrails FR-40/41 | _TBD_ |
 | **M4 — Compare** | FR-30 … FR-32, deal score | _TBD_ |
 | **M5 — Polish & test** | a11y, performance, error states, user testing | _TBD_ |
