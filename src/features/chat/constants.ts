@@ -49,6 +49,11 @@ export const CHAT_ERROR_COPY =
 
 export const CHAT_ABORTED_LABEL = "پاسخ ناتمام ماند";
 
+export const DEV_STATUS_BADGE_LABEL = "در حال توسعه";
+export const DEV_STATUS_MOBILE_COPY = "نسخه آزمایشی با داده‌های نمونه";
+export const DEV_STATUS_DESKTOP_COPY =
+  "این پروژه هنوز در حال ساخت است و فعلاً با داده‌های نمونه کار می‌کند.";
+
 export type MockReply = {
   intent: IntentKind;
   reply: string;
