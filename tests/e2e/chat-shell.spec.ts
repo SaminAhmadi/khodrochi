@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const SAMPLE_PROMPT = "اتومات بی‌رنگ زیر ۱ میلیارد تو تهران";
+const SAMPLE_PROMPT = "اتومات بی‌رنگ زیر ۴ میلیارد تو تهران";
 const WCAG_AA_TAGS = [
   "wcag2a",
   "wcag2aa",
@@ -54,7 +54,7 @@ async function openHistoryContainer(
   return aside;
 }
 
-test.describe("M1 Chat Shell", () => {
+test.describe("M1/M2 Chat Shell", () => {
   test("renders Persian RTL landing state without overflow or WCAG AA violations", async ({
     page,
   }) => {
@@ -77,7 +77,7 @@ test.describe("M1 Chat Shell", () => {
     await expectNoSeriousA11yViolations(page);
   });
 
-  test("sends prompt, streams reply, persists across reload, and guards deletion", async ({
+  test("sends prompt, streams search reply + cards, persists across reload, and guards deletion", async ({
     page,
   }) => {
     const viewport = page.viewportSize();
@@ -91,11 +91,19 @@ test.describe("M1 Chat Shell", () => {
     await expect(thread).toBeVisible();
     await expect(thread.getByText(SAMPLE_PROMPT)).toBeVisible();
 
-    // Wait for streaming to complete and the composer to re-enable.
+    // Wait for streaming and lazy cars.json search loading to settle.
     await expect(thread).not.toHaveAttribute("aria-busy", "true", {
       timeout: 10_000,
     });
-    await expect(thread.getByText(/پیامت رو گرفتم/)).toBeVisible();
+    const searchRegion = thread.getByRole("region", {
+      name: "نتایج جستجوی خودرو",
+    });
+    await expect(searchRegion).toBeVisible();
+    await expect(searchRegion).not.toHaveAttribute("aria-busy", "true", {
+      timeout: 10_000,
+    });
+    await expect(thread.getByText(/بررسی کردم/)).toBeVisible();
+    await expect(searchRegion.getByRole("article").first()).toBeVisible();
     await expect(page.getByRole("textbox")).toBeEnabled();
 
     await expectNoHorizontalOverflow(page);
@@ -114,7 +122,11 @@ test.describe("M1 Chat Shell", () => {
 
     const restoredThread = page.getByRole("region", { name: "متن گفتگو" });
     await expect(restoredThread.getByText(SAMPLE_PROMPT)).toBeVisible();
-    await expect(restoredThread.getByText(/پیامت رو گرفتم/)).toBeVisible();
+    await expect(restoredThread.getByText(/بررسی کردم/)).toBeVisible();
+    const restoredSearch = restoredThread.getByRole("region", {
+      name: "نتایج جستجوی خودرو",
+    });
+    await expect(restoredSearch.getByRole("article").first()).toBeVisible();
 
     // Verify DeleteAlert: safe Cancel focus, Escape isolation, then confirm delete.
     const historyForDelete = isMobileViewport

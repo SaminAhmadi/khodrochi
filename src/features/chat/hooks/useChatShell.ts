@@ -1,34 +1,22 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import {
-  LocalStorageChatHistoryRepository,
-  type ChatHistoryRepository,
-} from "@/data/repositories/chatHistory";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { CarRepository } from "@/data/repositories/carRepository";
+import { LocalStorageChatHistoryRepository, type ChatHistoryRepository } from "@/data/repositories/chatHistory";
+import type { SearchFilterCriteria } from "@/lib/filters/applyFilters";
 import { prefersReducedMotion } from "@/lib/motion";
+import { searchFiltersSchema } from "@/lib/schemas/car.schema";
+import { MAX_USER_MESSAGE_LENGTH, type ChatMessage, type ChatSession } from "@/lib/schemas/chat.schema";
+import { buildMockReply, CHAT_ERROR_COPY, type MockReply } from "../constants";
 import {
-  MAX_USER_MESSAGE_LENGTH,
-  type ChatMessage,
-  type ChatSession,
-  type IntentKind,
-} from "@/lib/schemas/chat.schema";
-import {
-  buildMockReply,
-  CHAT_ERROR_COPY,
-  type MockReply,
-} from "../constants";
-import {
+  applyInFlightFilterEdit,
+  buildInitialReplyMeta,
   buildPersistedBaseSession,
   createStreamingPlaceholder,
+  replaceMessageFilters,
   streamWords,
   withAssistantReply,
+  type ActiveStreamSnapshot,
 } from "../lib/sessionHelpers";
 import { createHistoryStore } from "../store/historyStore";
 
@@ -39,18 +27,14 @@ export type ChatErrorState = {
 
 export type UseChatShellOptions = {
   repository?: ChatHistoryRepository;
+  carRepository?: CarRepository;
+  referenceDate?: Date;
   streamDelayMs?: number;
   responder?: (prompt: string) => Promise<MockReply>;
 };
 
-type ActiveStream = {
-  base: ChatSession;
-  template: ChatMessage;
-  assembled: string;
-  intent?: IntentKind;
-};
-
 const DEFAULT_WORD_DELAY_MS = 28;
+const EMPTY_LIVE_IDS: ReadonlySet<string> = new Set();
 
 async function defaultResponder(prompt: string): Promise<MockReply> {
   return buildMockReply(prompt);
@@ -72,11 +56,12 @@ export function useChatShell(options: UseChatShellOptions = {}) {
 
   const [liveSession, setLiveSession] = useState<ChatSession | null>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [liveMessageIds, setLiveMessageIds] = useState<ReadonlySet<string>>(EMPTY_LIVE_IDS);
   const [isBusy, setIsBusy] = useState(false);
   const [errorState, setErrorState] = useState<ChatErrorState | null>(null);
   const runIdRef = useRef(0);
   const busyRef = useRef(false);
-  const activeStreamRef = useRef<ActiveStream | null>(null);
+  const activeStreamRef = useRef<ActiveStreamSnapshot | null>(null);
 
   useEffect(() => () => {
     runIdRef.current += 1;
@@ -99,15 +84,8 @@ export function useChatShell(options: UseChatShellOptions = {}) {
       activeStreamRef.current = null;
 
       if (persistPartial && inFlight && inFlight.assembled.length > 0) {
-        repo.save(
-          withAssistantReply(
-            inFlight.base,
-            inFlight.template,
-            inFlight.assembled,
-            "error",
-            inFlight.intent,
-          ),
-        );
+        const partial = withAssistantReply(inFlight.base, inFlight.template, inFlight.assembled, "error", inFlight.meta);
+        repo.save(partial);
         store.refresh();
       }
 
@@ -120,31 +98,44 @@ export function useChatShell(options: UseChatShellOptions = {}) {
   );
 
   const executeAssistantTurn = useCallback(
-    async (
-      runId: number,
-      prompt: string,
-      base: ChatSession,
-      template: ChatMessage,
-    ) => {
-      const { intent, reply } = await responder(prompt);
+    async (runId: number, prompt: string, base: ChatSession, template: ChatMessage) => {
+      const { intent, reply, filters } = await responder(prompt);
       if (runIdRef.current !== runId) return;
 
-      const delay =
-        options.streamDelayMs ?? (prefersReducedMotion() ? 0 : DEFAULT_WORD_DELAY_MS);
+      const initialMeta = buildInitialReplyMeta(intent, filters);
+      activeStreamRef.current = {
+        base: activeStreamRef.current?.base ?? base,
+        template,
+        assembled: "",
+        meta: initialMeta,
+      };
+
+      const delay = options.streamDelayMs ?? (prefersReducedMotion() ? 0 : DEFAULT_WORD_DELAY_MS);
       const completed = await streamWords(
         reply,
         delay,
         () => runIdRef.current !== runId,
         (assembled, isLast) => {
-          activeStreamRef.current = { base, template, assembled, intent };
+          const current = activeStreamRef.current;
+          const latestBase = current?.base ?? base;
+          const latestMeta = current?.meta ?? initialMeta;
+          activeStreamRef.current = { base: latestBase, template, assembled, meta: latestMeta };
           const status = isLast ? "complete" : "streaming";
-          setLiveSession(withAssistantReply(base, template, assembled, status, intent));
+          setLiveSession(withAssistantReply(latestBase, template, assembled, status, latestMeta));
         },
       );
       if (!completed) return;
 
+      const finished = activeStreamRef.current;
       activeStreamRef.current = null;
-      repo.save(withAssistantReply(base, template, reply, "complete", intent));
+      const finalSession = withAssistantReply(
+        finished?.base ?? base,
+        template,
+        reply,
+        "complete",
+        finished?.meta ?? initialMeta,
+      );
+      repo.save(finalSession);
       store.refresh();
       setLiveSession(null);
     },
@@ -159,18 +150,10 @@ export function useChatShell(options: UseChatShellOptions = {}) {
       busyRef.current = true;
       const runId = ++runIdRef.current;
       const now = new Date().toISOString();
-      const existing = activeSessionId
-        ? sessions.find((s) => s.id === activeSessionId) ?? null
-        : null;
-      const base = buildPersistedBaseSession(
-        existing,
-        prompt,
-        now,
-        Boolean(sendOpts?.reuseLastUserMessage),
-      );
+      const existing = activeSessionId ? sessions.find((s) => s.id === activeSessionId) ?? null : null;
+      const base = buildPersistedBaseSession(existing, prompt, now, Boolean(sendOpts?.reuseLastUserMessage));
       const template = createStreamingPlaceholder(now);
 
-      // Save user turn immediately so mid-stream switches never drop it (B1).
       repo.save(base);
       store.refresh();
       activeStreamRef.current = { base, template, assembled: "" };
@@ -178,6 +161,7 @@ export function useChatShell(options: UseChatShellOptions = {}) {
       setErrorState(null);
       setIsBusy(true);
       setActiveSessionId(base.id);
+      setLiveMessageIds((prev) => new Set(prev).add(template.id));
       setLiveSession(withAssistantReply(base, template, "", "streaming"));
 
       try {
@@ -197,6 +181,36 @@ export function useChatShell(options: UseChatShellOptions = {}) {
     [activeSessionId, executeAssistantTurn, repo, sessions, store],
   );
 
+  const updateMessageFilters = useCallback(
+    (messageId: string, nextCriteria: SearchFilterCriteria) => {
+      const parsed = searchFiltersSchema.safeParse(nextCriteria);
+      if (!parsed.success) return;
+
+      const inFlight = activeStreamRef.current;
+      if (inFlight && inFlight.base.id === activeSessionId) {
+        const streamEdit = applyInFlightFilterEdit(inFlight, messageId, parsed.data);
+        if (streamEdit) {
+          activeStreamRef.current = streamEdit.nextStream;
+          if (streamEdit.persistedBase) {
+            repo.save(streamEdit.persistedBase);
+            store.refresh();
+          }
+          setLiveSession(streamEdit.livePreview);
+          return;
+        }
+      }
+
+      if (!activeSessionId) return;
+      const target = savedSessions.find((s) => s.id === activeSessionId);
+      const updated = target ? replaceMessageFilters(target, messageId, parsed.data) : null;
+      if (!updated) return;
+
+      repo.save(updated);
+      store.refresh();
+    },
+    [activeSessionId, repo, savedSessions, store],
+  );
+
   const retryLastError = useCallback(() => {
     if (!errorState || busyRef.current) return;
     const prompt = errorState.failedPrompt;
@@ -206,6 +220,7 @@ export function useChatShell(options: UseChatShellOptions = {}) {
 
   const startNewChat = useCallback(() => {
     abortActiveRun(true);
+    setLiveMessageIds(EMPTY_LIVE_IDS);
     setActiveSessionId(null);
   }, [abortActiveRun]);
 
@@ -213,6 +228,7 @@ export function useChatShell(options: UseChatShellOptions = {}) {
     (id: string) => {
       if (id === activeSessionId) return;
       abortActiveRun(true);
+      setLiveMessageIds(EMPTY_LIVE_IDS);
       setActiveSessionId(id);
     },
     [abortActiveRun, activeSessionId],
@@ -222,6 +238,7 @@ export function useChatShell(options: UseChatShellOptions = {}) {
     (id: string) => {
       if (activeSessionId === id) {
         abortActiveRun(false);
+        setLiveMessageIds(EMPTY_LIVE_IDS);
         setActiveSessionId(null);
       }
       repo.remove(id);
@@ -233,10 +250,12 @@ export function useChatShell(options: UseChatShellOptions = {}) {
   return {
     sessions,
     activeSession,
+    liveMessageIds,
     isChatting: activeSession !== null,
     isBusy,
     errorState,
     sendMessage,
+    updateMessageFilters,
     retryLastError,
     startNewChat,
     selectSession,

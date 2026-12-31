@@ -1,3 +1,4 @@
+import { searchFiltersSchema, type SearchFilters } from "@/lib/schemas/car.schema";
 import type {
   ChatMessage,
   ChatMessageStatus,
@@ -6,6 +7,25 @@ import type {
 } from "@/lib/schemas/chat.schema";
 
 const MAX_TITLE_LENGTH = 48;
+
+export type AssistantReplyMeta = {
+  readonly intent?: IntentKind;
+  readonly filters?: SearchFilters;
+  readonly originalFilters?: SearchFilters;
+};
+
+export type ActiveStreamSnapshot = {
+  readonly base: ChatSession;
+  readonly template: ChatMessage;
+  readonly assembled: string;
+  readonly meta?: AssistantReplyMeta;
+};
+
+export type StreamFilterEditResult = {
+  readonly nextStream: ActiveStreamSnapshot;
+  readonly persistedBase: ChatSession | null;
+  readonly livePreview: ChatSession;
+};
 
 export function createId(prefix: string): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -37,6 +57,19 @@ export function createStreamingPlaceholder(now: string): ChatMessage {
   };
 }
 
+export function buildInitialReplyMeta(
+  intent: IntentKind,
+  filters?: SearchFilters,
+): AssistantReplyMeta {
+  const parsed =
+    filters !== undefined ? searchFiltersSchema.parse(filters) : undefined;
+  return {
+    intent,
+    filters: parsed,
+    originalFilters: parsed,
+  };
+}
+
 /**
  * Builds the persistable session snapshot containing the user's turn (without
  * any transient streaming placeholder). When retrying after an error, reuses
@@ -55,11 +88,7 @@ export function buildPersistedBaseSession(
         ? existing.messages.slice(0, -1)
         : existing.messages;
 
-    return {
-      ...existing,
-      updatedAt: now,
-      messages: cleanedMessages,
-    };
+    return { ...existing, updatedAt: now, messages: cleanedMessages };
   }
 
   const userMessage: ChatMessage = {
@@ -92,7 +121,7 @@ export function withAssistantReply(
   assistantTemplate: ChatMessage,
   content: string,
   status: ChatMessageStatus,
-  intent?: IntentKind,
+  meta?: AssistantReplyMeta,
 ): ChatSession {
   return {
     ...baseSession,
@@ -103,16 +132,90 @@ export function withAssistantReply(
         ...assistantTemplate,
         content,
         status,
-        intent,
+        ...(meta?.intent !== undefined ? { intent: meta.intent } : {}),
+        ...(meta?.filters !== undefined ? { filters: meta.filters } : {}),
+        ...(meta?.originalFilters !== undefined
+          ? { originalFilters: meta.originalFilters }
+          : {}),
       },
     ],
   };
 }
 
 /**
- * Streams a reply word-by-word, aborting promptly when `isCancelled()` flips.
- * Returns `true` if all words completed, `false` if interrupted.
+ * Updates `filters` on a single assistant search message while keeping
+ * `originalFilters` (Decision 0017) and `session.updatedAt` unchanged so chip
+ * edits persist without reordering the sidebar underneath the user.
  */
+export function replaceMessageFilters(
+  session: ChatSession,
+  messageId: string,
+  nextFilters: SearchFilters,
+): ChatSession | null {
+  let matched = false;
+  const messages = session.messages.map((message) => {
+    if (message.id !== messageId || message.role !== "assistant") {
+      return message;
+    }
+    matched = true;
+    return {
+      ...message,
+      filters: nextFilters,
+      originalFilters:
+        message.originalFilters ?? message.filters ?? nextFilters,
+    };
+  });
+
+  return matched ? { ...session, messages } : null;
+}
+
+/**
+ * Applies a filter-chip edit when an assistant reply is currently streaming,
+ * handling edits on either the in-flight message or an earlier message in `base`.
+ */
+export function applyInFlightFilterEdit(
+  inFlight: ActiveStreamSnapshot,
+  messageId: string,
+  nextFilters: SearchFilters,
+): StreamFilterEditResult | null {
+  if (inFlight.template.id === messageId && inFlight.meta) {
+    const nextMeta: AssistantReplyMeta = {
+      ...inFlight.meta,
+      filters: nextFilters,
+    };
+    return {
+      nextStream: { ...inFlight, meta: nextMeta },
+      persistedBase: null,
+      livePreview: withAssistantReply(
+        inFlight.base,
+        inFlight.template,
+        inFlight.assembled,
+        "streaming",
+        nextMeta,
+      ),
+    };
+  }
+
+  const updatedBase = replaceMessageFilters(
+    inFlight.base,
+    messageId,
+    nextFilters,
+  );
+  if (!updatedBase) return null;
+
+  return {
+    nextStream: { ...inFlight, base: updatedBase },
+    persistedBase: updatedBase,
+    livePreview: withAssistantReply(
+      updatedBase,
+      inFlight.template,
+      inFlight.assembled,
+      "streaming",
+      inFlight.meta,
+    ),
+  };
+}
+
 export async function streamWords(
   reply: string,
   delayMs: number,

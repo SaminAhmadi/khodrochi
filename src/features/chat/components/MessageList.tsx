@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { StateCard } from "@/components/ui/molecules/StateCard";
+import type { CarRepository } from "@/data/repositories/carRepository";
+import type { SearchFilterCriteria } from "@/lib/filters/applyFilters";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { ChatMessage } from "@/lib/schemas/chat.schema";
 import type { ChatErrorState } from "../hooks/useChatShell";
@@ -11,6 +13,13 @@ export type MessageListProps = {
   messages: ChatMessage[];
   errorState: ChatErrorState | null;
   onRetry: () => void;
+  liveMessageIds?: ReadonlySet<string>;
+  carRepository?: CarRepository;
+  referenceDate?: Date;
+  onUpdateMessageFilters?: (
+    messageId: string,
+    nextFilters: SearchFilterCriteria,
+  ) => void;
 };
 
 const AUTOSCROLL_THRESHOLD_PX = 120;
@@ -37,6 +46,10 @@ export function MessageList({
   messages,
   errorState,
   onRetry,
+  liveMessageIds,
+  carRepository,
+  referenceDate,
+  onUpdateMessageFilters,
 }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const shouldAutoScrollRef = useRef(true);
@@ -46,6 +59,9 @@ export function MessageList({
   const isNewTurnStart =
     lastMessage?.role === "user" ||
     (isStreaming && lastMessage.content.length === 0);
+  const lastMessageScrollKey = lastMessage
+    ? `${lastMessage.id}:${lastMessage.status}:${lastMessage.content.length}`
+    : "";
   const latestCompletedAssistantText =
     findLatestCompletedAssistantText(messages);
 
@@ -66,11 +82,18 @@ export function MessageList({
     const el = bottomRef.current;
     if (!el || typeof el.scrollIntoView !== "function") return;
 
-    // Avoid restarting smooth scroll ~35x/sec during token streaming (INP/jank).
+    // Avoid restarting smooth scroll ~35x/sec during token streaming (INP/jank),
+    // and depend only on turn/stream progression so chip edits never jump scroll.
     const behavior =
       isStreaming || prefersReducedMotion() ? "auto" : "smooth";
     el.scrollIntoView({ behavior });
-  }, [messages, errorState, isNewTurnStart, isStreaming]);
+  }, [
+    messages.length,
+    lastMessageScrollKey,
+    errorState,
+    isNewTurnStart,
+    isStreaming,
+  ]);
 
   return (
     <>
@@ -80,7 +103,14 @@ export function MessageList({
         className="flex flex-1 flex-col gap-5 pb-6"
       >
         {messages.map((message) => (
-          <MessageBubble key={message.id} message={message} />
+          <MessageBubble
+            key={message.id}
+            message={message}
+            animateRoad={liveMessageIds?.has(message.id) ?? false}
+            carRepository={carRepository}
+            referenceDate={referenceDate}
+            onFiltersChange={onUpdateMessageFilters}
+          />
         ))}
 
         {errorState && (
@@ -100,6 +130,7 @@ export function MessageList({
       {/* Announce only completed assistant replies so screen readers are not spammed per word. */}
       <div
         role="status"
+        data-testid="chat-live-region"
         aria-live="polite"
         aria-atomic="true"
         className="sr-only"

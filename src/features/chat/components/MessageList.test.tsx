@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { searchFiltersSchema } from "@/lib/schemas/car.schema";
 import type { ChatMessage } from "@/lib/schemas/chat.schema";
 import { MessageList } from "./MessageList";
 
@@ -64,6 +65,48 @@ describe("MessageList", () => {
         messages={[
           makeMessage("u-1", "user", "سلام"),
           makeMessage("a-1", "assistant", "پاسخ طولانی‌تر", "streaming"),
+        ]}
+        errorState={null}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it("does not jump scroll to bottom when only message filters change on chip removal", () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+
+    const initialFilters = searchFiltersSchema.parse({
+      city: "تهران",
+      gearbox: "automatic",
+    });
+    const baseAssistant: ChatMessage = {
+      ...makeMessage("a-1", "assistant", "نتایج بررسی شد.", "complete"),
+      intent: "qa",
+      filters: initialFilters,
+      originalFilters: initialFilters,
+    };
+
+    const { rerender } = render(
+      <MessageList
+        messages={[makeMessage("u-1", "user", "اتومات تهران"), baseAssistant]}
+        errorState={null}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    scrollIntoView.mockClear();
+
+    rerender(
+      <MessageList
+        messages={[
+          makeMessage("u-1", "user", "اتومات تهران"),
+          {
+            ...baseAssistant,
+            filters: searchFiltersSchema.parse({ gearbox: "automatic" }),
+          },
         ]}
         errorState={null}
         onRetry={vi.fn()}

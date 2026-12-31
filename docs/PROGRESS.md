@@ -5,19 +5,18 @@
 ## Current state
 
 - **Branch:** `develop`
-- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T17 done)
-- **Last updated:** 2026-12-28
+- **Milestone:** M1 — Chat shell ✅ · current: **M2 — Data + search** (in progress, T0–T18 done)
+- **Last updated:** 2026-12-31
 
 ## In progress
 
-- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T16 committed (`a6a3fdd` … `cbc7783`); T17 (`extractFilters` rule-based Persian parser) verified and awaiting commit approval.
+- **M2 — Data + search.** Plan, exit criteria and task list T0–T19 live in [`docs/features/search.md`](features/search.md); decisions in [`docs/decisions/0010–0017`](decisions/README.md). T0–T17 committed (`a6a3fdd` … `a2ba5a0`); T18 (`/` chat search wiring, `originalFilters`, persisted chip edits across reload, and Decision-0015 landing copy) verified and awaiting commit approval.
 
 ## Next up
 
-1. Commit T17 on `develop`.
-2. **T18** — Wire search into the main chat (`/`: `originalFilters` in `chatMessageSchema`, mock responder returns filters, `MessageBubble` renders `SearchResultBlock`, persisted chip edits across reload, and updated landing copy per Decision 0015).
-3. **T19** — E2E search flows + axe + Lighthouse; close M2.
-4. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
+1. Commit T18 on `develop`.
+2. **T19** — E2E search flows + axe + Lighthouse; close M2.
+3. Migrate PRD §12 decisions (D1–D9) into `docs/decisions/0001–0009` (numbers reserved).
 
 ## Blockers / open questions
 
@@ -56,3 +55,4 @@
 | 2026-12-27 | Gemini / Antigravity | T15: Added `.khodrochi-road-lane` CSS tokens and built 4-station `RoadTracker` (FR-20 / E5: `دیوار` → `باما` → `شیپور` → `خودرو ۴۵`, real `PerSourceCounts`, step-by-step `CarSilhouette` drive + ease-out tick-up, loading & reduced-motion static states, `sr-only` `aria-live` summary) with tests and `RoadTrackerShowcase` in `/ui-kit`; verified `typecheck`, `lint`, `test:coverage` (41 files, 342 tests), `next build`, and `/ui-kit` Playwright + axe QA (0 violations & 4-station non-overlapping RTL layout at 360 px & 1440 px). |
 | 2026-12-27 | Claude Opus & Gemini / Antigravity | T16: Completed Phase 4 Search UI with `useSearchResults`, `SearchResultBlock`, `src/features/search/index.ts`, and `SearchResultBlockShowcase` in `/ui-kit` (composing T12–T15 over lazy `CarRepository`, loading/error/empty/results states, controlled & uncontrolled filters, and E4 client-only `useMemo` re-filtering); verified `typecheck`, `lint`, `test:coverage` (43 files, 350 tests), `next build`, and `/ui-kit` Playwright + axe QA across results, empty, and error-retry presets at 360 px & 1440 px. |
 | 2026-12-28 | Gemini / Antigravity | T17: Implemented pure rule-based Persian filter extractor `src/lib/filters/extractFilters.ts` (+ `extractFilters.patterns.ts` & 25-case `extractFilters.test.ts`) covering the 4 landing prompts and 20+ Persian/Finglish buyer prompts across all 19 Decision-0015 models, 8 brands, 8 cities, gearbox, body condition, `parsePrice`-backed budget bounds/ranges, Shamsi years, and kilometer mileage; verified `typecheck`, `lint`, and `test:coverage` (44 files, 375 tests, `lib/filters` at 99.57% statements). |
+| 2026-12-31 | Gemini / Antigravity | T18: Wired search end-to-end into main chat (`/`): added backward-compatible `originalFilters` to `chatMessageSchema`, updated landing tile/placeholders per Decision 0015 and wired `extractFilters` into `buildMockReply`, persisted chip remove/restore/relax edits across reload & streaming in `sessionHelpers` + `useChatShell` (with live-vs-restored `animateRoad` and no-scroll-jump chip edits), and rendered `SearchResultBlock` in `MessageBubble` with unit/component/integration/E2E tests; verified `typecheck`, `lint`, `test:coverage` (45 files, 386 tests), `next build`, `test:e2e` (4/4 + axe), and live browser QA at `360px` & `1440px`. |

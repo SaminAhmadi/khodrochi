@@ -1,3 +1,6 @@
+import { describeFilterChips } from "@/lib/filters/describeFilters";
+import { extractFilters } from "@/lib/filters/extractFilters";
+import type { SearchFilters } from "@/lib/schemas/car.schema";
 import type { IntentKind } from "@/lib/schemas/chat.schema";
 
 export type SuggestionTileConfig = {
@@ -12,7 +15,7 @@ export const LANDING_SUGGESTIONS: readonly SuggestionTileConfig[] = [
     id: "search-auto",
     icon: "search",
     category: "پیدا کردن ماشین",
-    prompt: "اتومات بی‌رنگ زیر ۱ میلیارد تو تهران",
+    prompt: "اتومات بی‌رنگ زیر ۴ میلیارد تو تهران",
   },
   {
     id: "compare-tara",
@@ -35,9 +38,9 @@ export const LANDING_SUGGESTIONS: readonly SuggestionTileConfig[] = [
 ] as const;
 
 export const TYPEWRITER_PLACEHOLDERS: readonly string[] = [
-  "یه ماشین اتومات بی‌رنگ زیر ۱ میلیارد…",
+  "یه ماشین اتومات بی‌رنگ زیر ۴ میلیارد…",
   "آگهی‌های تارا رو مقایسه کن…",
-  "با ۸۰۰ میلیون چی بخرم؟",
+  "با ۲ میلیارد چی بخرم؟",
   "این آگهی گرون نیست؟",
 ] as const;
 
@@ -51,14 +54,34 @@ export const CHAT_ABORTED_LABEL = "پاسخ ناتمام ماند";
 export type MockReply = {
   intent: IntentKind;
   reply: string;
+  filters?: SearchFilters;
 };
 
+const OFF_TOPIC_CUE_RE =
+  /قورمه|غذا|آشپزی|هوا|فوتبال|شعر|جوک|recipe|weather/i;
+const COMPARE_CUE_RE = /مقایسه|compare/i;
+const QA_CUE_RE =
+  /بهتره|کدوم|چطوره|تفاوت|فرقش|فرق\s|استهلاک|نگهداری|مصرف\s+سوخت|ارزش\s+خرید/;
+
+function hasExtractedCriteria(filters: SearchFilters): boolean {
+  return Object.values(filters).some((value) => value !== undefined);
+}
+
+function buildSearchSummary(filters: SearchFilters): string {
+  const chipLabels = describeFilterChips(filters).map((chip) => chip.label);
+  if (chipLabels.length === 0) {
+    return "آگهی‌های دیوار، باما، شیپور و خودرو ۴۵ رو یکجا برات فهرست کردم. برای دقیق‌تر شدن نتایج، مدل، بودجه یا شهرت رو بگو.";
+  }
+
+  return `آگهی‌های دیوار، باما، شیپور و خودرو ۴۵ رو با شرط‌های ${chipLabels.join("، ")} بررسی کردم. هر فیلتر رو برداری، فهرست همین‌جا به‌روز می‌شه.`;
+}
+
 /**
- * Deterministic M1 mock responder so the chat shell streams realistic Persian
- * replies for all four PRD intents before M2 search data & M3 OpenRouter land.
+ * Deterministic M2 mock responder pairing streamed Persian prose with
+ * rule-based `extractFilters` output until M3 OpenRouter structured routing lands.
  */
 export function buildMockReply(prompt: string): MockReply {
-  if (/قورمه|غذا|آشپزی|هوا|recipe|weather/i.test(prompt)) {
+  if (OFF_TOPIC_CUE_RE.test(prompt)) {
     return {
       intent: "off_topic",
       reply:
@@ -66,7 +89,7 @@ export function buildMockReply(prompt: string): MockReply {
     };
   }
 
-  if (/مقایسه|compare/i.test(prompt)) {
+  if (COMPARE_CUE_RE.test(prompt)) {
     return {
       intent: "compare",
       reply:
@@ -74,7 +97,7 @@ export function buildMockReply(prompt: string): MockReply {
     };
   }
 
-  if (/بهتره|کدوم|چی بخرم|[?؟]/.test(prompt)) {
+  if (QA_CUE_RE.test(prompt)) {
     return {
       intent: "qa",
       reply:
@@ -82,9 +105,18 @@ export function buildMockReply(prompt: string): MockReply {
     };
   }
 
+  const filters = extractFilters(prompt);
+  if (!hasExtractedCriteria(filters) && /[?؟]/.test(prompt)) {
+    return {
+      intent: "qa",
+      reply:
+        "برای بررسی دقیق‌تر، مدل خودرو، سال ساخت و بودجه مد نظرت رو بگو تا گزینه‌های مشابه بازار رو در دیوار، باما، شیپور و خودرو ۴۵ برات پیدا کنم.",
+    };
+  }
+
   return {
     intent: "search",
-    reply:
-      "پیامت رو گرفتم و شرط‌هاش مشخصه. در مرحله بعدی (فاز جستجو)، آگهی‌های دیوار، باما، شیپور و خودرو ۴۵ رو با فیلترهای قابل حذف و کارت‌های امتیاز ارزش خرید همین‌جا برات نمایش می‌دم.",
+    reply: buildSearchSummary(filters),
+    filters,
   };
 }

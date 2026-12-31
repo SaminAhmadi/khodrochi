@@ -23,8 +23,9 @@ export const chatMessageStatusSchema = z.enum([
 export type ChatMessageStatus = z.infer<typeof chatMessageStatusSchema>;
 
 /**
- * Single persisted chat message. Extensible with `intent` and `filters`
- * so M2/M3 rich cards can hydrate cleanly from saved history without breaking storage.
+ * Single persisted chat message. Stores `intent`, current `filters`, and
+ * initial `originalFilters` so search cards hydrate and restore cleanly from
+ * saved history without storing full result arrays (Decisions 0011 & 0017).
  */
 export const chatMessageSchema = z.object({
   id: z.string().trim().min(1),
@@ -34,6 +35,7 @@ export const chatMessageSchema = z.object({
   status: chatMessageStatusSchema.default("complete"),
   intent: intentKindSchema.optional(),
   filters: searchFiltersSchema.optional(),
+  originalFilters: searchFiltersSchema.optional(),
 });
 export type ChatMessage = z.infer<typeof chatMessageSchema>;
 

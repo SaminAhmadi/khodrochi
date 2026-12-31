@@ -9,11 +9,11 @@ import {
 describe("chatRequestSchema", () => {
   it("trims valid Persian user messages and defaults history to an empty array", () => {
     const parsed = chatRequestSchema.parse({
-      message: "   اتومات زیر ۱ میلیارد تو تهران   ",
+      message: "   اتومات زیر ۴ میلیارد تو تهران   ",
     });
 
     expect(parsed).toEqual({
-      message: "اتومات زیر ۱ میلیارد تو تهران",
+      message: "اتومات زیر ۴ میلیارد تو تهران",
       history: [],
     });
   });
@@ -47,7 +47,7 @@ describe("chatRequestSchema", () => {
 });
 
 describe("chatSessionSchema", () => {
-  it("validates a persisted chat session with optional assistant intent metadata", () => {
+  it("validates a persisted chat session with filters and originalFilters and keeps legacy records valid", () => {
     const result = chatSessionSchema.safeParse({
       id: "session-1",
       title: "جستجوی ۲۰۷ اتومات",
@@ -57,16 +57,28 @@ describe("chatSessionSchema", () => {
         {
           id: "msg-1",
           role: "user",
-          content: "۲۰۷ اتومات زیر ۱ میلیارد",
+          content: "۲۰۷ اتومات زیر ۴ میلیارد",
           createdAt: "2026-12-15T09:00:00.000Z",
         },
         {
           id: "msg-2",
           role: "assistant",
-          content: "۳ گزینه پیدا شد.",
+          content: "آگهی‌ها بررسی شدند.",
           createdAt: "2026-12-15T09:01:00.000Z",
           intent: "search",
-          filters: { gearbox: "automatic", maxPriceToman: 1_000_000_000 },
+          filters: { gearbox: "automatic" },
+          originalFilters: {
+            gearbox: "automatic",
+            maxPriceToman: 4_000_000_000,
+          },
+        },
+        {
+          id: "msg-legacy",
+          role: "assistant",
+          content: "پیام قدیمی بدون originalFilters",
+          createdAt: "2026-12-15T09:02:00.000Z",
+          intent: "search",
+          filters: { city: "تهران" },
         },
       ],
     });
@@ -74,6 +86,10 @@ describe("chatSessionSchema", () => {
     expect(result.success).toBe(true);
     if (result.success) {
       expect(result.data.messages[0]?.status).toBe("complete");
+      expect(result.data.messages[1]?.originalFilters?.maxPriceToman).toBe(
+        4_000_000_000,
+      );
+      expect(result.data.messages[2]?.originalFilters).toBeUndefined();
     }
   });
 });

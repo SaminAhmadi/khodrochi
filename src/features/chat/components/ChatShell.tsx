@@ -38,10 +38,12 @@ export function ChatShell({ shellOptions }: ChatShellProps) {
   const {
     sessions,
     activeSession,
+    liveMessageIds,
     isChatting,
     isBusy,
     errorState,
     sendMessage,
+    updateMessageFilters,
     retryLastError,
     startNewChat,
     selectSession,
@@ -174,6 +176,10 @@ export function ChatShell({ shellOptions }: ChatShellProps) {
                   messages={activeSession?.messages ?? []}
                   errorState={errorState}
                   onRetry={retryLastError}
+                  liveMessageIds={liveMessageIds}
+                  carRepository={shellOptions?.carRepository}
+                  referenceDate={shellOptions?.referenceDate}
+                  onUpdateMessageFilters={updateMessageFilters}
                 />
               )}
 

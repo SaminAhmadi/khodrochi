@@ -1,9 +1,73 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { CarRepository } from "@/data/repositories/carRepository";
 import { LocalStorageChatHistoryRepository } from "@/data/repositories/chatHistory";
-import { CHAT_ABORTED_LABEL } from "../constants";
+import { carSchema, type Car } from "@/lib/schemas/car.schema";
+import { buildMockReply, CHAT_ABORTED_LABEL } from "../constants";
 import { ChatShell } from "./ChatShell";
+
+const CLEAN_BODY = {
+  hood: "original",
+  roof: "original",
+  trunk: "original",
+  fl: "original",
+  fr: "original",
+  rl: "original",
+  rr: "original",
+  pillars: "original",
+} as const;
+
+const PAINTED_DOOR_BODY = {
+  ...CLEAN_BODY,
+  fl: "painted",
+} as const;
+
+const TEST_CARS: readonly Car[] = [
+  carSchema.parse({
+    id: "test-tara-tehran",
+    source: "divar",
+    brand: "ایران‌خودرو",
+    model: "تارا",
+    trim: "V4 اتومات",
+    year: 1403,
+    mileageKm: 16_000,
+    priceToman: 3_850_000_000,
+    city: "تهران",
+    gearbox: "automatic",
+    bodyPaint: CLEAN_BODY,
+    postedAt: "2026-12-18T10:00:00.000Z",
+  }),
+  carSchema.parse({
+    id: "test-shahin-karaj",
+    source: "bama",
+    brand: "سایپا",
+    model: "شاهین",
+    trim: "اتومات CVT",
+    year: 1403,
+    mileageKm: 21_000,
+    priceToman: 2_950_000_000,
+    city: "کرج",
+    gearbox: "automatic",
+    bodyPaint: CLEAN_BODY,
+    postedAt: "2026-12-17T10:00:00.000Z",
+  }),
+  carSchema.parse({
+    id: "test-x22-painted",
+    source: "khodro45",
+    brand: "ام‌وی‌ام",
+    model: "X22 پرو",
+    year: 1402,
+    mileageKm: 32_000,
+    priceToman: 3_400_000_000,
+    city: "تهران",
+    gearbox: "automatic",
+    bodyPaint: PAINTED_DOOR_BODY,
+    postedAt: "2026-12-16T10:00:00.000Z",
+  }),
+];
+
+const TEST_REFERENCE_DATE = new Date("2026-12-20T12:00:00.000Z");
 
 function createMemoryRepo() {
   const store = new Map<string, string>();
@@ -16,6 +80,19 @@ function createMemoryRepo() {
       store.delete(key);
     },
   });
+}
+
+function createTestCarRepo() {
+  const list = vi.fn<() => Promise<readonly Car[]>>(() =>
+    Promise.resolve(TEST_CARS),
+  );
+  const carRepository: CarRepository = {
+    list,
+    getById: vi.fn((id) =>
+      Promise.resolve(TEST_CARS.find((car) => car.id === id) ?? null),
+    ),
+  };
+  return { carRepository, list };
 }
 
 function getDesktopSidebar() {
@@ -31,12 +108,24 @@ function createDeferred<T>() {
 }
 
 describe("ChatShell", () => {
-  it("renders centered empty landing state and sends a suggestion tile into a persisted chat", async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("renders centered empty landing state and sends the search tile into a persisted search turn", async () => {
     const user = userEvent.setup();
     const repo = createMemoryRepo();
+    const { carRepository } = createTestCarRepo();
 
     render(
-      <ChatShell shellOptions={{ repository: repo, streamDelayMs: 0 }} />,
+      <ChatShell
+        shellOptions={{
+          repository: repo,
+          carRepository,
+          referenceDate: TEST_REFERENCE_DATE,
+          streamDelayMs: 0,
+        }}
+      />,
     );
 
     expect(
@@ -49,7 +138,7 @@ describe("ChatShell", () => {
     });
     await user.click(
       within(suggestions).getByRole("button", {
-        name: /اتومات بی‌رنگ زیر ۱ میلیارد تو تهران/,
+        name: /اتومات بی‌رنگ زیر ۴ میلیارد تو تهران/,
       }),
     );
 
@@ -60,21 +149,161 @@ describe("ChatShell", () => {
     });
 
     const thread = screen.getByLabelText("متن گفتگو");
-    await waitFor(() => {
-      expect(
-        within(thread).getByText(/پیامت رو گرفتم و شرط‌هاش مشخصه/),
-      ).toBeInTheDocument();
-    });
-
-    expect(screen.getByRole("status")).toHaveTextContent(
-      /پیامت رو گرفتم و شرط‌هاش مشخصه/,
+    expect(
+      await within(thread).findByRole("article", { name: "تارا V۴ اتومات" }),
+    ).toBeInTheDocument();
+    expect(within(thread).getByText(/بررسی کردم/)).toBeInTheDocument();
+    expect(screen.getByTestId("chat-live-region")).toHaveTextContent(
+      /بررسی کردم/,
     );
     expect(repo.list()).toHaveLength(1);
     expect(
       within(getDesktopSidebar()).getByRole("button", {
-        name: "اتومات بی‌رنگ زیر ۱ میلیارد تو تهران",
+        name: "اتومات بی‌رنگ زیر ۴ میلیارد تو تهران",
       }),
     ).toBeInTheDocument();
+  });
+
+  it("removes and restores chips client-side with zero extra responder, repository, or fetch calls (E4)", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    const repo = createMemoryRepo();
+    const { carRepository, list } = createTestCarRepo();
+    const responder = vi.fn(async (prompt: string) => buildMockReply(prompt));
+
+    render(
+      <ChatShell
+        shellOptions={{
+          repository: repo,
+          carRepository,
+          referenceDate: TEST_REFERENCE_DATE,
+          streamDelayMs: 0,
+          responder,
+        }}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /اتومات بی‌رنگ زیر ۴ میلیارد تو تهران/,
+      }),
+    );
+
+    const searchRegion = await screen.findByRole("region", {
+      name: "نتایج جستجوی خودرو",
+    });
+    expect(
+      await within(searchRegion).findByRole("article", {
+        name: "تارا V۴ اتومات",
+      }),
+    ).toBeInTheDocument();
+    expect(within(searchRegion).getByText("۱ نتیجه")).toBeInTheDocument();
+
+    // Removing the city chip widens results to include Karaj Shahin client-side.
+    await user.click(
+      within(searchRegion).getByRole("button", { name: "حذف فیلتر تهران" }),
+    );
+    expect(
+      await within(searchRegion).findByRole("article", {
+        name: "شاهین اتومات CVT",
+      }),
+    ).toBeInTheDocument();
+    expect(within(searchRegion).getByText("۲ نتیجه")).toBeInTheDocument();
+
+    // Restoring originalFilters brings the count back to 1 with zero network calls.
+    await user.click(
+      within(searchRegion).getByRole("button", { name: "بازگردانی فیلترها" }),
+    );
+    expect(
+      within(searchRegion).queryByRole("article", { name: "شاهین اتومات CVT" }),
+    ).not.toBeInTheDocument();
+    expect(within(searchRegion).getByText("۱ نتیجه")).toBeInTheDocument();
+
+    expect(responder).toHaveBeenCalledTimes(1);
+    expect(list).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("persists chip edits and originalFilters across reload and renders static road tracker on reopen (0011, 0017)", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepo();
+    const { carRepository } = createTestCarRepo();
+
+    const { unmount } = render(
+      <ChatShell
+        shellOptions={{
+          repository: repo,
+          carRepository,
+          referenceDate: TEST_REFERENCE_DATE,
+          streamDelayMs: 0,
+        }}
+      />,
+    );
+
+    await user.click(
+      screen.getByRole("button", {
+        name: /اتومات بی‌رنگ زیر ۴ میلیارد تو تهران/,
+      }),
+    );
+
+    const searchRegion = await screen.findByRole("region", {
+      name: "نتایج جستجوی خودرو",
+    });
+    await within(searchRegion).findByRole("article", {
+      name: "تارا V۴ اتومات",
+    });
+
+    // Remove the clean-body chip so painted X22 Pro enters the result set.
+    await user.click(
+      within(searchRegion).getByRole("button", { name: "حذف فیلتر بی‌رنگ" }),
+    );
+    expect(
+      await within(searchRegion).findByRole("article", { name: "X۲۲ پرو" }),
+    ).toBeInTheDocument();
+
+    const savedMessage = repo.list()[0]?.messages[1];
+    expect(savedMessage?.filters?.bodyCondition).toBeUndefined();
+    expect(savedMessage?.originalFilters?.bodyCondition).toBe("clean");
+
+    unmount();
+
+    // Remount (simulating full browser reload) and reopen the saved chat.
+    render(
+      <ChatShell
+        shellOptions={{
+          repository: repo,
+          carRepository,
+          referenceDate: TEST_REFERENCE_DATE,
+          streamDelayMs: 0,
+        }}
+      />,
+    );
+
+    await user.click(
+      within(getDesktopSidebar()).getByRole("button", {
+        name: "اتومات بی‌رنگ زیر ۴ میلیارد تو تهران",
+      }),
+    );
+
+    const restoredRegion = await screen.findByRole("region", {
+      name: "نتایج جستجوی خودرو",
+    });
+    expect(
+      await within(restoredRegion).findByRole("article", { name: "X۲۲ پرو" }),
+    ).toBeInTheDocument();
+    // Restored history skips RoadTracker drive timers (`animateRoad={false}`).
+    expect(within(restoredRegion).getByText("جستجو کامل شد")).toBeInTheDocument();
+
+    const restoreButton = within(restoredRegion).getByRole("button", {
+      name: "بازگردانی فیلترها",
+    });
+    await user.click(restoreButton);
+
+    expect(
+      within(restoredRegion).queryByRole("article", { name: "X۲۲ پرو" }),
+    ).not.toBeInTheDocument();
+    expect(repo.list()[0]?.messages[1]?.filters?.bodyCondition).toBe("clean");
   });
 
   it("resets to empty landing on New Chat and allows reopening a saved session", async () => {
@@ -178,7 +407,7 @@ describe("ChatShell", () => {
       "aria-busy",
       "true",
     );
-    expect(screen.getByRole("status")).toHaveTextContent("");
+    expect(screen.getByTestId("chat-live-region")).toHaveTextContent("");
 
     deferred.resolve({ intent: "qa", reply: "پژو ۲۰۷ برای شهر گزینه خوبیه." });
 
@@ -191,7 +420,7 @@ describe("ChatShell", () => {
     });
 
     expect(container.querySelector('[data-busy="false"]')).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
+    expect(screen.getByTestId("chat-live-region")).toHaveTextContent(
       "پژو ۲۰۷ برای شهر گزینه خوبیه.",
     );
     await waitFor(() => {
@@ -275,7 +504,6 @@ describe("ChatShell", () => {
       expect(within(thread).getByText(/کلمه۱/)).toBeInTheDocument();
     });
 
-    // Abort mid-stream by starting a new chat.
     await user.click(
       within(getDesktopSidebar()).getByRole("button", { name: /گفتگوی جدید/ }),
     );
@@ -307,7 +535,6 @@ describe("ChatShell", () => {
       screen.getByRole("group", { name: "پیشنهادهای شروع گفتگو" }),
     ).getAllByRole("button");
 
-    // Fire two synchronous clicks in the same tick before React flushes disabled state.
     fireEvent.click(suggestions[0]);
     fireEvent.click(suggestions[1]);
 
@@ -394,7 +621,6 @@ describe("ChatShell", () => {
     expect(repo.list()).toHaveLength(1);
     expect(deleteButton).toHaveFocus();
 
-    // Opening again and pressing Escape also keeps the chat safe.
     await user.click(deleteButton);
     expect(
       screen.getByRole("dialog", { name: "حذف این گفتگو؟" }),
@@ -447,7 +673,6 @@ describe("ChatShell", () => {
       screen.getByRole("dialog", { name: "حذف این گفتگو؟" }),
     ).toBeInTheDocument();
 
-    // First Escape closes only DeleteAlert; mobile drawer stays open with focus restored.
     await user.keyboard("{Escape}");
     expect(
       screen.queryByRole("dialog", { name: "حذف این گفتگو؟" }),
@@ -458,7 +683,6 @@ describe("ChatShell", () => {
     expect(repo.list()).toHaveLength(1);
     expect(mobileDeleteButton).toHaveFocus();
 
-    // Confirming deletion removes the session and focuses New Chat inside the drawer.
     await user.click(mobileDeleteButton);
     const confirmDialog = screen.getByRole("dialog", { name: "حذف این گفتگو؟" });
     await user.click(
@@ -527,7 +751,6 @@ describe("ChatShell", () => {
     expect(document.body.style.overflow).toBe("hidden");
     expect(dialog.contains(document.activeElement)).toBe(true);
 
-    // Tab wraps within the dialog focusables.
     const dialogButtons = within(dialog).getAllByRole("button");
     const lastButton = dialogButtons[dialogButtons.length - 1];
     lastButton.focus();
@@ -537,7 +760,6 @@ describe("ChatShell", () => {
     fireEvent.keyDown(window, { key: "Tab", shiftKey: true });
     expect(lastButton).toHaveFocus();
 
-    // Escape closes the drawer, unlocks body scroll, and returns focus to hamburger.
     await user.keyboard("{Escape}");
     expect(
       screen.queryByRole("dialog", { name: "تاریخچه گفتگوها" }),
