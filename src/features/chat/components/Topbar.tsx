@@ -1,7 +1,12 @@
 import type { RefObject } from "react";
-import { Menu, Plus } from "lucide-react";
+import { Menu, Plus, Wrench } from "lucide-react";
 import { AccountPlaceholder, BrandMark } from "@/components/ui/atoms/Avatar";
 import { Button } from "@/components/ui/atoms/Button";
+import {
+  DEV_STATUS_BADGE_LABEL,
+  DEV_STATUS_DESKTOP_COPY,
+  DEV_STATUS_MOBILE_COPY,
+} from "../constants";
 
 export type TopbarProps = {
   desktopSidebarOpen: boolean;
@@ -22,6 +27,27 @@ export function Topbar({
 }: TopbarProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-line/80 bg-paper/85 backdrop-blur-md">
+      <div className="border-b border-amber-line bg-amber-soft px-3 py-1.5 text-xs leading-5 text-ink sm:px-5">
+        <p className="mx-auto flex w-full max-w-5xl items-center justify-center gap-1.5 text-center">
+          <Wrench
+            className="h-3.5 w-3.5 shrink-0 text-amber"
+            aria-hidden="true"
+          />
+          <strong className="font-extrabold text-amber">
+            {DEV_STATUS_BADGE_LABEL}
+          </strong>
+          <span aria-hidden="true" className="text-amber">
+            —
+          </span>
+          <span className="font-semibold sm:hidden">
+            {DEV_STATUS_MOBILE_COPY}
+          </span>
+          <span className="hidden font-semibold sm:inline">
+            {DEV_STATUS_DESKTOP_COPY}
+          </span>
+        </p>
+      </div>
+
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
         <div className="flex min-w-0 items-center gap-2">
           <div className="lg:hidden">

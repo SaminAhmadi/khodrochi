@@ -4,7 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CarRepository } from "@/data/repositories/carRepository";
 import { LocalStorageChatHistoryRepository } from "@/data/repositories/chatHistory";
 import { carSchema, type Car } from "@/lib/schemas/car.schema";
-import { CHAT_ABORTED_LABEL } from "../constants";
+import {
+  CHAT_ABORTED_LABEL,
+  DEV_STATUS_BADGE_LABEL,
+  DEV_STATUS_DESKTOP_COPY,
+} from "../constants";
 import { buildMockReply } from "../lib/mockResponder";
 import { ChatShell } from "./ChatShell";
 
@@ -128,6 +132,14 @@ describe("ChatShell", () => {
         }}
       />,
     );
+
+    const topHeader = screen.getByRole("banner");
+    expect(
+      within(topHeader).getByText(DEV_STATUS_BADGE_LABEL),
+    ).toBeInTheDocument();
+    expect(
+      within(topHeader).getByText(DEV_STATUS_DESKTOP_COPY),
+    ).toBeInTheDocument();
 
     expect(
       screen.getByRole("heading", { name: "سلام! دنبال چه ماشینی هستی؟" }),
