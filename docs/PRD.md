@@ -4,7 +4,7 @@
 | :--- | :--- |
 | **Owner** | Samin Arab Ahmadi |
 | **Status** | v1.0 (approved baseline) |
-| **Last updated** | 2026-12-13 |
+| **Last updated** | 2026-12-31 |
 | **Phase covered** | Phase 1 (MVP, mock data) + outlook for Phase 2 |
 | **Related** | [`design-reference/`](../design-reference/README.md) (approved UI, source of truth for visuals) |
 
@@ -16,7 +16,7 @@
 
 ## 1. Problem
 
-Buying a used car in Iran means hunting across several classifieds platforms (**Divar**, **Bama**, **Sheypoor**), each with its own filters, listing format and price noise. Buyers must:
+Buying a used car in Iran means hunting across several classifieds platforms (**Divar**, **Bama**, **Sheypoor**, **Khodro45**), each with its own filters, listing format and price noise. Buyers must:
 
 - repeat the same search on every platform,
 - judge whether a price is fair with no reliable market reference (prices move fast with inflation),
@@ -44,7 +44,7 @@ A **Persian-first, chat-based AI assistant**. The user describes what they want 
 - **G6** — Learn and demonstrate production-style AI engineering (schema-validated LLM output, streaming, guardrails, evaluation) in a project that is presentable on a resume/portfolio.
 
 ### Non-Goals (Phase 1)
-- **NG1** — No scraping or live data from Divar/Bama/Sheypoor. Data comes from a local `cars.json` with a `source` field.
+- **NG1** — No scraping or live data from Divar/Bama/Sheypoor/Khodro45. Data comes from a local `cars.json` with a `source` field.
 - **NG2** — No user accounts, login, or server-side persistence of chats. The header account icon is a **visual placeholder only**; chat history lives in `localStorage`. Both move to the backend in Phase 2.
 - **NG3** — No transactions, contacting sellers, payments, or booking inspections.
 - **NG4** — No native mobile apps (responsive web only).
@@ -65,7 +65,7 @@ Primary language: **Persian**. Primary device: **mobile web (mobile-first design
 ## 5. User Stories
 
 - **US-1** — As a buyer, I want to describe my needs in Persian free text so that I don't have to fill in filter forms.
-- **US-2** — As a buyer, I want to see results from all platforms in one list, tagged by source, so that I don't have to search three sites.
+- **US-2** — As a buyer, I want to see results from all platforms in one list, tagged by source, so that I don't have to search four sites.
 - **US-3** — As a buyer, I want to remove a filter chip and instantly see updated results so that I can refine without retyping.
 - **US-4** — As a buyer, I want each car to show why it matched and its paint condition so that I can shortlist quickly.
 - **US-5** — As a buyer, I want to compare models/ads against the market average so that I know which is the better deal.
@@ -98,7 +98,7 @@ Priority: **Must** = MVP blocker · **Should** = MVP if time allows · **Could**
 ### 6.3 Search results (`search` intent)
 | ID | Requirement | Priority | Acceptance criteria |
 | :--- | :--- | :--- | :--- |
-| FR-20 | Road tracker shows search progress per platform (Divar → Bama → Sheypoor) with live counts | Must | Counts equal actual matches per `source` |
+| FR-20 | Road tracker shows search progress per platform (Divar → Bama → Sheypoor → Khodro45) with live counts | Must | Counts equal actual matches per `source` |
 | FR-21 | Streamed summary text above results | Must | — |
 | FR-22 | Removable filter chips reflecting extracted filters | Must | Removing a chip re-filters **client-side**, no new LLM call |
 | FR-23 | Horizontally scrollable car cards: title, year, mileage, price (spoken Toman), city, source tag, body-paint map, match-reason pill | Must | All fields render with Persian digits |
@@ -125,7 +125,7 @@ Priority: **Must** = MVP blocker · **Should** = MVP if time allows · **Could**
 ```ts
 Car {
   id: string
-  source: "divar" | "bama" | "sheypoor"
+  source: "divar" | "bama" | "sheypoor" | "khodro45"
   brand: string; model: string; trim?: string
   year: number              // Shamsi (Solar Hijri) year, e.g. 1400 — used in data AND UI
   mileageKm: number
@@ -136,7 +136,7 @@ Car {
   url?: string; postedAt: string
 }
 ```
-Target: **≥ 150 realistic listings**, ≥ 15 models, all 3 sources, multiple cities.
+Target: **≥ 150 realistic listings**, ≥ 15 models, all 4 sources, multiple cities.
 
 ### 7.2 Deal score (initial defaults — to be tuned in M4)
 `marketAvg` = median price of same brand+model, year ±1 (Shamsi), from the dataset.
@@ -191,8 +191,8 @@ All weights live in one config object (e.g. `src/lib/dealScore.config.ts`) and a
 | Milestone | Contents | Target |
 | :--- | :--- | :--- |
 | **M0 — Foundation** ✅ | Next.js, TS, Tailwind, Zod, OpenAI SDK, Framer Motion, Vazirmatn, RTL | Done |
-| **M1 — Chat shell** | FR-1 … FR-5 (static responses) | _TBD_ |
-| **M2 — Data + search** | `cars.json`, filtering, price normalization, FR-20 … FR-25 | _TBD_ |
+| **M1 — Chat shell** ✅ | FR-1 … FR-6 (static responses, history, DeleteAlert) | Done |
+| **M2 — Data + search** ✅ | `cars.json`, filtering, price normalization, FR-20 … FR-25 | Done |
 | **M3 — AI routing** | FR-10 … FR-13, streaming, guardrails FR-40/41 | _TBD_ |
 | **M4 — Compare** | FR-30 … FR-32, deal score | _TBD_ |
 | **M5 — Polish & test** | a11y, performance, error states, user testing | _TBD_ |

@@ -13,7 +13,8 @@ Summary in [AGENTS.md §6](../AGENTS.md).
 | **Lighthouse** (Chrome DevTools / CLI) | Core Web Vitals & budgets |
 | **Intent eval script** (`tests/eval/`) | LLM intent/filter accuracy on the Persian test set (PRD FR-11: ≥ 90%) |
 
-> Tooling is not installed yet — adding it requires an approved plan (AGENTS.md §3).
+> **Installed:** Vitest + Testing Library, `@vitest/coverage-v8`, `@playwright/test`, `@axe-core/playwright` ([0016](decisions/0016-test-tooling-playwright-axe-coverage.md)).
+> **Pending:** intent eval script (M3).
 
 ## Test tiers
 
@@ -43,6 +44,8 @@ New feature, refactor, AI pipeline, routing, data model.
 - **Always unit-test:** price normalization, number/digit formatting, filtering, market average, deal score (with hand-checked example cars), Zod schemas (valid + invalid), intent fallback logic.
 - **Component tests:** interactive behavior (chip removal re-filters, input disabled while busy, error + retry).
 - **E2E (critical paths):** empty state → send → results; remove chip; compare flow; off-topic guardrail; chat history persists across reload.
+  - Run `npm run test:e2e` (Chromium across `mobile-360` 360×780 and `desktop-1440` 1440×900 with `@axe-core/playwright` WCAG 2.2 AA scans).
+  - Locally, Playwright reuses an active Next.js 16 dev server on `http://localhost:3000` (Next.js 16 locks `.next/dev` per workspace); if none is running (or in CI), it starts one automatically. HTML reports go to `/playwright-report` (gitignored).
 - **Don't test:** framework internals, third-party libraries, implementation details (private state, CSS classes).
 
 ## Rules
@@ -52,3 +55,6 @@ New feature, refactor, AI pipeline, routing, data model.
 - Test names describe behavior: `it("removes the gearbox filter and re-filters without calling the LLM")`.
 - A failing test is never deleted or skipped to get green — fix the code or discuss with the owner.
 - Coverage target for `lib/`: **≥ 90%**. Elsewhere, cover behavior, not lines.
+  - Run `npm run test:coverage` (text summary in the terminal, HTML report in `/coverage`, gitignored).
+  - The 90 % threshold (statements, branches, functions, lines) is enforced on `src/lib/**` as an aggregate in `vitest.config.mts`; the run fails if it drops below.
+  - Test files and the `/ui-kit` showcase route are excluded from the report.

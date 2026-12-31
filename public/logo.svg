@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" role="img" aria-label="خودروچی">
+  <title>خودروچی</title>
+  <rect width="48" height="48" rx="13" fill="#2348E8" />
+  <path
+    d="M10.5 24A13.5 13.5 0 1 1 24 37.5H13.2Q10.5 37.5 10.5 34.8V24Z"
+    stroke="#FFFFFF"
+    stroke-width="3.8"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M11.2 22.4L20.6 23.8M36.8 22.4L27.4 23.8M24 27.4V36.8"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linecap="round"
+  />
+  <circle cx="24" cy="24" r="2.65" stroke="#FFFFFF" stroke-width="2.5" />
+</svg>

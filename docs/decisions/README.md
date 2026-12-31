@@ -7,7 +7,15 @@ Records are immutable once accepted — to change a decision, write a new record
 
 | # | Title | Status | Date |
 | :--- | :--- | :--- | :--- |
-| — | D1–D9 currently live in [PRD §12](../PRD.md) — pending migration | — | 2026-12-13 |
+| 0001–0009 | *Reserved* for D1–D9, which currently live in [PRD §12](../PRD.md) — pending migration | — | 2026-12-13 |
+| [0010](0010-car-dataset-lazy-client-chunk.md) | Car dataset ships as a lazy client chunk | accepted | 2026-12-19 |
+| [0011](0011-persist-filters-not-results.md) | Persist search filters, not result lists | accepted | 2026-12-19 |
+| [0012](0012-svg-car-visuals-2d-paint-map.md) | SVG car silhouettes and a 2D top-down paint map | accepted | 2026-12-19 |
+| [0013](0013-relevance-sort-before-deal-score.md) | Relevance sort from soft signals; deal score deferred to M4 | accepted | 2026-12-19 |
+| [0014](0014-inject-current-shamsi-year.md) | Inject "current Shamsi year" and "now" into pure logic | accepted | 2026-12-19 |
+| [0015](0015-seeded-mock-data-generator.md) | Seeded generator script for mock car data | accepted | 2026-12-19 |
+| [0016](0016-test-tooling-playwright-axe-coverage.md) | Add Playwright, axe, and V8 coverage to the test stack | accepted | 2026-12-19 |
+| [0017](0017-restorable-filter-chips.md) | Removed filter chips can be restored | accepted | 2026-12-19 |
 
 ## Template
 

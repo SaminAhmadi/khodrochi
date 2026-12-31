@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>خودروچی — نسخه ۲ + کارشناسی سه‌بعدی</title>
+<link rel="stylesheet" href="../public/fonts/yekanbakh/yekanbakh.css" />
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  :root {
+    --ink: #0F1B2D;
+    --muted: #5E6A7D;
+    --paper: #F3F5F8;
+    --paper-subtle: #EAEEF5;
+    --card: #FFFFFF;
+    --line: #E2E6ED;
+    --line-strong: #C4CEDF;
+    --blue: #2348E8;
+    --blue-soft: #E9EEFF;
+    --green: #0E9384;
+    --green-soft: #E3F5F2;
+    --amber: #C97A06;
+    --amber-soft: #FDF1DC;
+    --amber-line: #F3D9A6;
+    --danger: #C8322B;
+    --danger-soft: #FDECEB;
+    --divar: #C4302B;
+    --bama: #2348E8;
+    --sheypoor: #7A3FE0;
+    --sketch-paper: #F7F5EE;
+    --sketch-ink: #1D2430;
+    --sketch-border: #D8D3C5;
+    --sketch-shadow: #41538F;
+    --sketch-callout: #FFF8E3;
+    --ease: cubic-bezier(.2, .85, .25, 1);
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --r-sm: 12px;
+    --r-md: 18px;
+    --r-lg: 22px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Yekan Bakh FaNum", Tahoma, "Segoe UI", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
+
+  .shell {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Quiet architectural road grid — subtle lane lines, zero generic glow */
+  .shell::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .42;
+    background-image:
+      repeating-linear-gradient(90deg, transparent 0 56px, rgba(15, 27, 45, .03) 56px 57px),
+      linear-gradient(180deg, rgba(255, 255, 255, .65) 0%, transparent 240px);
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(243, 245, 248, .86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(226, 230, 237, .75);
+  }
+  .topbar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-sm);
+    background: var(--blue);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 16px;
+    box-shadow: 0 6px 16px -8px rgba(35, 72, 232, .65);
+    flex: none;
+  }
+  .hdr-btn {
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: transform .15s var(--ease), border-color .2s, background .2s, color .2s;
+  }
+  .hdr-btn:hover { border-color: var(--line-strong); background: var(--paper); }
+  .hdr-btn:active { transform: scale(.97); }
+  .hdr-btn.accent {
+    background: var(--blue-soft);
+    border-color: rgba(35, 72, 232, .22);
+    color: var(--blue);
+  }
+  .hdr-btn.accent:hover { background: #DCE4FF; }
+  .hdr-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: default;
+    position: relative;
+  }
+
+  /* Main stage */
+  #stage {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 20px 16px 28px;
+  }
+  .chatting #stage { justify-content: flex-end; }
+
+  /* Hero card with embedded Colorfigures 3D showroom */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  @media (min-width: 720px) {
+    .hero-grid {
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+    }
+  }
+  .hero-copy { text-align: right; }
+  @media (max-width: 719px) { .hero-copy { text-align: center; } }
+
+  .greet {
+    font-size: clamp(24px, 4vw, 32px);
+    font-weight: 900;
+    letter-spacing: -.4px;
+    line-height: 1.35;
+    margin: 0;
+  }
+  .greet span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: rise .5s var(--ease) forwards;
+  }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  .platform-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Colorfigures 3D Card (used in Hero AND in 3D Inspection Modal) */
+  .cf-card {
+    position: relative;
+    background: var(--sketch-paper);
+    border: 1.5px solid var(--sketch-border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: 0 18px 40px -28px rgba(15, 27, 45, .35);
+    background-image:
+      radial-gradient(circle at 18% 18%, rgba(35, 72, 232, .05), transparent 52%),
+      radial-gradient(circle at 86% 84%, rgba(14, 147, 132, .06), transparent 48%);
+  }
+  .cf-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .cf-stage svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    overflow: visible;
+  }
+  .cf-stage svg.drag { cursor: grabbing; }
+  .cf-stage svg [data-act] { cursor: pointer; }
+  .cf-stage.nolabels .tag { display: none; }
+
+  .cf-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 12px;
+    border-top: 1px solid var(--sketch-border);
+    background: rgba(255, 255, 255, .74);
+  }
+  .cf-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cf-btn {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1.25px solid var(--sketch-ink);
+    background: var(--sketch-paper);
+    color: var(--sketch-ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: background .15s, color .15s, transform .12s;
+  }
+  @media (max-width: 560px) {
+    .cf-btn { min-height: 40px; padding: 0 10px; font-size: 11.5px; }
+    .hdr-btn { min-height: 38px; padding: 0 8px; font-size: 12px; gap: 4px; }
+    .topbar-inner { padding: 10px 12px; gap: 6px; }
+    .brand-mark { width: 32px; height: 32px; font-size: 14px; }
+    .hdr-avatar { width: 36px; height: 36px; }
+  }
+  .cf-btn:hover { background: #EAE4D4; }
+  .cf-btn:active { transform: scale(.96); }
+  .cf-btn[aria-pressed="true"] {
+    background: var(--sketch-ink);
+    color: #fff;
+  }
+  .cf-btn.blue[aria-pressed="true"] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .cf-btn.amber[aria-pressed="true"] {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+  }
+  .cf-badge-top {
+    position: absolute;
+    top: 10px;
+    inset-inline-start: 10px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .92);
+    border: 1px solid var(--sketch-border);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .cf-toast {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    z-index: 4;
+    max-width: 240px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--sketch-callout);
+    border: 1.25px solid var(--sketch-ink);
+    color: var(--sketch-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(15, 27, 45, .14);
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+  }
+  .cf-toast.show { opacity: 1; transform: none; }
+  .cf-drag-cue {
+    position: absolute;
+    bottom: 8px;
+    inset-inline-end: 10px;
+    z-index: 2;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: rgba(247, 245, 238, .88);
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--sketch-border);
+    pointer-events: none;
+  }
+
+  /* Composer + animated busy ring */
+  @property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .ring {
+    position: relative;
+    border-radius: var(--r-lg);
+    padding: 1.5px;
+    background: var(--line);
+    box-shadow: 0 12px 30px -22px rgba(15, 27, 45, .38);
+    transition: background .25s, box-shadow .25s;
+  }
+  .ring:focus-within {
+    background: var(--blue);
+    box-shadow: 0 14px 32px -20px rgba(35, 72, 232, .45);
+  }
+  .ring.busy {
+    background: conic-gradient(from var(--ang), var(--divar), var(--bama), var(--sheypoor), var(--green), var(--divar));
+    animation: spin 2s linear infinite;
+  }
+  @keyframes spin { to { --ang: 360deg; } }
+  .composer {
+    background: var(--card);
+    border-radius: 20.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px 7px 7px;
+  }
+  .chatting .ring-wrap {
+    position: sticky;
+    bottom: 14px;
+    z-index: 10;
+  }
+  .sendbtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #fff;
+    border: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: none;
+    transition: transform .18s var(--spring), background .2s;
+  }
+  .sendbtn:hover:not(:disabled) { transform: scale(1.04); background: var(--blue); }
+  .sendbtn:active:not(:disabled) { transform: scale(.94); }
+  .sendbtn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* Suggestion tiles */
+  .tile {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: rise .45s var(--ease) forwards;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 13px 15px;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    transition: transform .2s var(--ease), border-color .2s, box-shadow .2s;
+  }
+  .tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--line-strong);
+    box-shadow: 0 12px 24px -20px rgba(15, 27, 45, .38);
+  }
+  .tile:active { transform: scale(.98); }
+  .tile-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: background .2s, color .2s;
+  }
+  .tile:hover .tile-ico { background: var(--blue-soft); }
+
+  /* Thread messages */
+  .msg-in { animation: pop .38s var(--ease) both; }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: none; }
+  }
+  .bubble-user {
+    background: var(--ink);
+    color: #fff;
+    border-radius: 20px 20px 6px 20px;
+    box-shadow: 0 8px 20px -14px rgba(15, 27, 45, .55);
+  }
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+    background: var(--blue);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 14px;
+    flex: none;
+  }
+
+  /* Road tracker */
+  .road-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .road {
+    position: relative;
+    height: 44px;
+    border-radius: var(--r-sm);
+    background: var(--paper-subtle);
+    overflow: hidden;
+  }
+  .lane {
+    position: absolute;
+    top: 50%;
+    inset-inline: 0;
+    height: 2px;
+    margin-top: -1px;
+    background: repeating-linear-gradient(90deg, #fff 0 14px, transparent 14px 28px);
+  }
+  .road.moving .lane { animation: lane .5s linear infinite; }
+  @keyframes lane { to { background-position-x: 28px; } }
+  .station {
+    position: absolute;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin-top: -7px;
+    transform: translateX(50%);
+    border-radius: 50%;
+    background: #fff;
+    border: 2.5px solid #C5CDDA;
+    transition: all .3s var(--spring);
+  }
+  .station.hit { transform: translateX(50%) scale(1.25); border-color: transparent; }
+  .runner {
+    position: absolute;
+    top: 50%;
+    margin-top: -11px;
+    right: 2%;
+    width: 46px;
+    transition: right .65s var(--ease);
+  }
+  .runner svg { transform: scaleX(-1); }
+  .slabel {
+    position: absolute;
+    top: 0;
+    transform: translateX(50%);
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--muted);
+    transition: color .25s;
+  }
+
+  /* Removable filter chips */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 11px 4px 7px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    animation: pop .32s var(--spring) both;
+  }
+  button.chip {
+    padding: 5px 13px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .12s;
+  }
+  button.chip:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+  button.chip:active { transform: scale(.97); }
+  .chip .xbtn {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 0;
+    display: grid;
+    place-items: center;
+    background: var(--paper);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .chip .xbtn:hover { background: var(--ink); color: #fff; }
+
+  /* Car cards */
+  .cars {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+  .car {
+    scroll-snap-align: start;
+    min-width: 248px;
+    max-width: 248px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    animation: pop .4s var(--ease) both;
+    transition: transform .22s var(--ease), box-shadow .22s, border-color .22s;
+    display: flex;
+    flex-direction: column;
+  }
+  .car:hover {
+    transform: translateY(-3px);
+    border-color: var(--line-strong);
+    box-shadow: 0 16px 32px -22px rgba(15, 27, 45, .38);
+  }
+  .car .photo {
+    height: 108px;
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .car .photo svg.side { width: 152px; transition: transform .4s var(--ease); }
+  .car:hover .photo svg.side { transform: translateX(-5px); }
+  .src {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 700;
+  }
+  .src-divar { background: var(--divar); }
+  .src-bama { background: var(--bama); }
+  .src-sheypoor { background: var(--sheypoor); }
+
+  .inspect-btn {
+    margin-top: 10px;
+    width: 100%;
+    min-height: 36px;
+    border-radius: var(--r-sm);
+    border: 1px solid rgba(35, 72, 232, .22);
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background .15s, color .15s, transform .12s;
+  }
+  .inspect-btn:hover { background: var(--blue); color: #fff; }
+  .inspect-btn:active { transform: scale(.98); }
+
+  /* Market price track */
+  .track { position: relative; height: 58px; }
+  .track .bar {
+    position: absolute;
+    top: 28px;
+    inset-inline: 0;
+    height: 7px;
+    border-radius: 7px;
+    background: linear-gradient(90deg, var(--amber-soft), #EEF1F6 45%, #EEF1F6 55%, var(--green-soft));
+  }
+  .track .avg {
+    position: absolute;
+    top: 19px;
+    width: 2px;
+    height: 25px;
+    background: var(--ink);
+    opacity: .4;
+    transform: translateX(50%);
+  }
+  .pin {
+    position: absolute;
+    top: 0;
+    transform: translateX(50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transition: right .9s var(--ease);
+  }
+  .pin .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
+    margin-top: 23px;
+  }
+  .pin .lbl {
+    position: absolute;
+    top: 0;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .ring-score circle.val { transition: stroke-dashoffset 1.1s var(--ease); }
+  .cursor::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--blue);
+    margin-inline-start: 3px;
+    vertical-align: -2px;
+    animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .uturn { animation: uturn 1s var(--ease) both; }
+  @keyframes uturn {
+    0% { transform: rotate(0); }
+    60% { transform: rotate(-195deg); }
+    100% { transform: rotate(-180deg); }
+  }
+
+  /* 3D Karshenasi Modal Drawer */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(15, 27, 45, .52);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    width: 100%;
+    max-width: 780px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: 0 28px 60px -24px rgba(15, 27, 45, .55);
+    animation: pop .28s var(--ease) both;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .close-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .close-btn:hover { background: var(--ink); color: #fff; }
+
+  .car-switcher {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 16px 0;
+  }
+  .sw-pill {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+  }
+  .sw-pill[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 16px 16px;
+  }
+  @media (max-width: 520px) {
+    .telemetry-grid { grid-template-columns: 1fr; }
+    .cf-stage { aspect-ratio: 4 / 3.4; }
+  }
+  .tele-box {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+  }
+
+  /* Disable heavy displacement filter on small/touch screens for smooth 60fps */
+  @media (max-width: 560px), (pointer: coarse) {
+    .cf-art { filter: none !important; }
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .composer input:focus-visible { outline: none; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="flex items-center gap-2 font-extrabold text-[17px] min-w-0">
+        <span class="brand-mark" aria-hidden="true">خ</span>
+        <div class="min-w-0">
+          <div class="leading-none whitespace-nowrap">خودروچی</div>
+          <div class="hidden sm:block text-[11px] font-semibold mt-0.5 truncate" style="color:var(--muted)">دستیار هوشمند جستجو و کارشناسی</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-none">
+        <button id="open3dTop" class="hdr-btn accent whitespace-nowrap" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>
+          <span class="hidden sm:inline">کارشناسی سه‌بعدی</span>
+          <span class="sm:hidden">سه‌بعدی</span>
+        </button>
+        <button id="newChat" class="hdr-btn whitespace-nowrap" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="hidden sm:inline">گفتگوی جدید</span>
+          <span class="sm:hidden">جدید</span>
+        </button>
+        <span class="hdr-avatar flex-none" title="حساب کاربری — به‌زودی" aria-label="حساب کاربری (به‌زودی)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="stage">
+    <!-- Hero (empty state) -->
+    <section id="hero" class="hero-grid">
+      <div class="hero-copy">
+        <h1 class="greet" id="greet"></h1>
+        <p class="mt-3 text-[14.5px] leading-7" style="color:var(--muted)">
+          آگهی‌های دیوار، باما و شیپور رو یکجا می‌گردم، قیمتشون رو با میانگین بازار می‌سنجم و وضعیت رنگ و فنی رو سه‌بعدی نشونت می‌دم.
+        </p>
+        <div id="platforms" class="platform-row">
+          <span class="flex items-center gap-1.5 font-semibold"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--divar)"></i>دیوار</span>
+          <span class="flex items-center gap-1.5 font-semibold"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--bama)"></i>باما</span>
+          <span class="flex items-center gap-1.5 font-semibold"><i class="w-2 h-2 rounded-full inline-block" style="background:var(--sheypoor)"></i>شیپور</span>
+        </div>
+      </div>
+
+      <!-- Live Interactive Colorfigures 3D Car Showroom on Hero -->
+      <div id="hero3dWrap" class="cf-card"></div>
+    </section>
+
+    <!-- Chat Thread -->
+    <section id="thread" class="hidden flex-col gap-5 mb-5" aria-live="polite"></section>
+
+    <!-- Composer -->
+    <div class="ring-wrap">
+      <div class="ring" id="ring">
+        <form id="composer" class="composer">
+          <input id="q" class="flex-1 bg-transparent px-3 py-3 text-[15px] outline-none" maxlength="200" autocomplete="off" aria-label="پیام به خودروچی" />
+          <button id="sendBtn" class="sendbtn" type="submit" aria-label="ارسال پیام">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 4 Suggestion Tiles -->
+    <div id="suggest" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-5"></div>
+  </main>
+</div>
+
+<!-- 3D Karshenasi Inspector Modal -->
+<div id="modal3d" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h2 id="modalTitle" class="text-[16px] font-extrabold m-0 truncate">کارشناسی سه‌بعدی خودرو</h2>
+          <span id="modalSrcBadge" class="src src-divar">دیوار</span>
+        </div>
+        <p id="modalSub" class="text-xs mt-0.5 m-0 num" style="color:var(--muted)"></p>
+      </div>
+      <button id="closeModal3d" class="close-btn" type="button" aria-label="بستن کارشناسی سه‌بعدی">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div id="modalCarTabs" class="car-switcher" role="tablist" aria-label="انتخاب آگهی برای کارشناسی"></div>
+
+    <div class="p-4 pb-2">
+      <div id="modal3dWrap" class="cf-card"></div>
+    </div>
+
+    <div id="modalTelemetry" class="telemetry-grid"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. SHARED DATA & ICON HELPERS (no emojis in UI chrome)
+   ============================================================================ */
+const $ = s => document.querySelector(s);
+const app = $('#app'), thread = $('#thread'), q = $('#q'), ring = $('#ring'), sendBtn = $('#sendBtn');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+const srcName = { divar: 'دیوار', bama: 'باما', sheypoor: 'شیپور' };
+const panelNameFa = {
+  hood: 'کاپوت', roof: 'سقف', trunk: 'صندوق عقب',
+  fl: 'گلگیر و در جلو چپ', fr: 'گلگیر و در جلو راست',
+  rl: 'گلگیر عقب چپ', rr: 'گلگیر عقب راست'
+};
+
+const ICONS = {
+  search: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`,
+  scale: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7h14M6 7l-3 7h6l-3-7Zm12 0-3 7h6l-3-7Z"/></svg>`,
+  chat: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.5-3.5A8 8 0 1 1 21 12Z"/></svg>`,
+  compass: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5"/></svg>`,
+  pin: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z"/><circle cx="12" cy="11" r="2"/></svg>`,
+  gear: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>`,
+  shield: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 5 3.4 8.2 7 9 3.6-.8 7-4 7-9V6l-7-3Z"/></svg>`,
+  wallet: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12.5h2"/></svg>`,
+  check: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>`,
+  alert: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-2.9L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>`,
+  cube: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Z"/><path d="M12 12 20 7.5M12 12v9M12 12 4 7.5"/></svg>`,
+  x: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+};
+
+const allCars = [
+  {
+    id: 1, name: 'پژو ۲۰۷ اتومات', year: '۱۴۰۱', km: '۳۵ هزار', price: '۹۴۰', unit: 'میلیون',
+    src: 'divar', color: '#E8EDF5', tint: '#F1F5FB', painted: [], score: 89,
+    engineHealth: 'سالم — بدون روغن‌ریزی', chassis: 'شاسی جلو و عقب پلمپ',
+    why: '۶۰ میلیون زیر بودجه‌ت'
+  },
+  {
+    id: 2, name: 'تارا اتومات', year: '۱۴۰۱', km: '۴۲ هزار', price: '۹۸۰', unit: 'میلیون',
+    src: 'bama', color: '#BFC8D8', tint: '#EEF1FF', painted: [], score: 86,
+    engineHealth: 'سالم — سرویس دوره‌ای کامل', chassis: 'شاسی‌ها کاملاً پلمپ',
+    why: 'کم‌کارکردترین در این رده'
+  },
+  {
+    id: 3, name: 'چانگان CS35', year: '۱۳۹۹', km: '۵۵ هزار', price: '۹۹۵', unit: 'میلیون',
+    src: 'sheypoor', color: '#6E7B91', tint: '#F4EEFD', painted: [], score: 78,
+    engineHealth: 'سالم — گیربکس بدون تقه', chassis: 'پلمپ، بدون ضربه',
+    why: 'شاسی‌بلند با بدنه سالم'
+  },
+  {
+    id: 4, name: 'دنا پلاس اتومات', year: '۱۴۰۰', km: '۴۸ هزار', price: '۸۹۰', unit: 'میلیون',
+    src: 'divar', color: '#394D73', tint: '#FBF3E6', painted: ['fl'], score: 72,
+    engineHealth: 'سالم — توربو بررسی شود', chassis: 'سالم — رنگ در گلگیر جلو چپ',
+    why: 'ارزون‌ترین گزینه — یک لکه رنگ', needs: 'body'
+  },
+  {
+    id: 5, name: 'تارا اتومات (شیپور)', year: '۱۴۰۱', km: '۶۱ هزار', price: '۹۴۰', unit: 'میلیون',
+    src: 'sheypoor', color: '#8C97AA', tint: '#FDF4E7', painted: ['rr', 'hood'], score: 48,
+    engineHealth: 'نیاز به دیاگ و تست کمپرس', chassis: 'گلگیر عقب راست و کاپوت رنگ‌شده',
+    why: '۵٪ ارزون‌تر ولی دارای رنگ', compareOnly: true
+  },
+];
+
+/* ============================================================================
+   2. COLORFIGURES 3D ISOMETRIC CAR ENGINE (from april-zhu.com/colorfigures core.js)
+   Truth-first 3D geometry:
+   - Exterior (closed): turntable platform, underbody chassis, 4 rotating wheels
+     with rims/spokes/calipers, modular body panels (hood, roof, trunk, fl, fr, rl, rr)
+     for live karshenasi paint-coat overlay, hinged 3D hood with prop rod, greenhouse
+     pillars + tinted glass + side mirrors, headlights, taillights, license plates.
+   - See-through (X-ray) internals (32+ connected 3D parts):
+     STRUCTURE: left/right chassis rails, front/rear crash beams, crossmembers, firewall
+     POWERTRAIN: inline-4 engine block, valve cover, 4 animated pistons, timing belt,
+       automatic transmission bolted to block, front CV axles to wheel hubs, radiator +
+       upper/lower hoses, spinning cooling fan, 12V battery + harness, air intake box
+     SUSPENSION & STEERING: 4 MacPherson coil struts, 4 brake discs, steering rack,
+       angled steering column + wheel
+     EXHAUST & FUEL: exhaust manifold, catalytic converter, central pipe, rear muffler,
+       fuel tank + fuel line
+     CABIN: dashboard beam, front bucket seats, rear bench, center console + shifter
+   ============================================================================ */
+function createCar3DWidget(hostEl, options = {}) {
+  const uid = 'cf' + Math.random().toString(36).slice(2, 7);
+  const compact = !!options.compact;
+
+  // Engine palette & math primitives (faithful to Colorfigures core.js)
+  const INK = '#1D2430';
+  const SHADOW = '#41538F';
+  const BOARD = { l: '#EAE6DB', m: '#D4CEC0', d: '#AFA898' };
+  const METAL = { l: '#EEF1F4', m: '#C6CDD3', d: '#8B959E' };
+  const DARK = { l: '#4C5461', m: '#343B46', d: '#1F242C' };
+  const CLEAR = { l: '#D9ECF2', m: '#B7D7E2', d: '#89B0BE' };
+  const COPPER = { l: '#EFA96B', m: '#CE8244', d: '#925426' };
+  const GREEN_PAINT = { l: '#8BD9C8', m: '#4DB6A3', d: '#1C5E53' };
+  const AMBER_PAINT = { l: '#F7C96B', m: '#E09A2B', d: '#7C4B08' };
+  const BLUE_PART = { l: '#6C8AF5', m: '#3F63E6', d: '#1C3080' };
+
+  const C = Math.cos(Math.PI / 6), S = Math.sin(Math.PI / 6);
+  const YAW0 = 38, PITCH0 = 28, CAM_K = Math.sqrt(1.5);
+  let YAW = YAW0, PITCH = PITCH0, CAM_R, CAM_U, CAM_V, CAM_D;
+  const camBasis = (yaw, pitch) => {
+    const t = yaw * Math.PI / 180, p = pitch * Math.PI / 180;
+    const ct = Math.cos(t), st = Math.sin(t), cp = Math.cos(p), sp2 = Math.sin(p);
+    return { R: [st, -ct, 0], U: [-sp2 * ct, -sp2 * st, cp], V: [cp * ct, cp * st, sp2] };
+  };
+  const CAM_B0 = camBasis(45, Math.atan(1 / Math.SQRT2) * 180 / Math.PI);
+  const setCam = (yaw, pitch) => {
+    YAW = yaw;
+    PITCH = Math.max(8, Math.min(74, pitch));
+    const b = camBasis(YAW, PITCH);
+    CAM_R = b.R; CAM_U = b.U; CAM_V = b.V; CAM_D = CAM_U.map(v => -v);
+  };
+  setCam(YAW0, PITCH0);
+
+  const camDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const rotV = n => {
+    const r = camDot(n, CAM_R), u = camDot(n, CAM_U), v = camDot(n, CAM_V);
+    return [0, 1, 2].map(i => CAM_B0.R[i] * r + CAM_B0.U[i] * u + CAM_B0.V[i] * v);
+  };
+  const yawTurn = ([x, y]) => {
+    const t = (YAW - 45) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    return [x * c - y * s, x * s + y * c];
+  };
+
+  // Bounding box: car + turntable
+  const W = 136, D = 68, H = 60;
+  const RC = [W / 2, D / 2], RCZ = 24;
+  let OX = 0, OY = 0, INK_K = 1;
+  const P = (x, y, z) => {
+    const q = [x - RC[0], y - RC[1], z - RCZ];
+    return [
+      CAM_K * camDot(q, CAM_R) + (RC[0] - RC[1]) * C + OX,
+      CAM_K * camDot(q, CAM_D) + (RC[0] + RC[1]) * S - RCZ + OY
+    ];
+  };
+  const Dv = (x, y, z) => [CAM_K * camDot([x, y, z], CAM_R), CAM_K * camDot([x, y, z], CAM_D)];
+  const depthOf = p => camDot(p, CAM_V);
+  const boxMid = b => [0, 1, 2].map(k => (b[0][k] + b[1][k]) / 2);
+  const sepOrder = (p, q) => {
+    if (!p.box || !q.box) return 0;
+    for (let k = 0; k < 3; k++) {
+      if (p.box[1][k] <= q.box[0][k] + 1e-5) return CAM_V[k] >= 0 ? -1 : 1;
+      if (q.box[1][k] <= p.box[0][k] + 1e-5) return CAM_V[k] >= 0 ? 1 : -1;
+    }
+    return 0;
+  };
+  const byDepth = parts => parts
+    .filter(Boolean)
+    .sort((p, q) => sepOrder(p, q) || (depthOf(p.at || boxMid(p.box)) - depthOf(q.at || boxMid(q.box))))
+    .map(p => p.svg).join('');
+
+  const f = v => v.toFixed(1);
+  const pd = (pts, close = true) => 'M' + pts.map(p => { const q = P(p[0], p[1], p[2]); return f(q[0]) + ' ' + f(q[1]); }).join('L') + (close ? 'Z' : '');
+  const sp = pts => 'M' + pts.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z';
+  const arcUV = (cu, cv, r, a0, a1, n = 6) => {
+    const o = [];
+    for (let i = 0; i <= n; i++) {
+      const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      o.push([cu + r * Math.cos(a), cv + r * Math.sin(a)]);
+    }
+    return o;
+  };
+  const rectUV = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+  const rrUV = (u0, v0, u1, v1, r, n = 5) => r <= 0 ? rectUV(u0, v0, u1, v1)
+    : [...arcUV(u1 - r, v0 + r, r, -90, 0, n), ...arcUV(u1 - r, v1 - r, r, 0, 90, n),
+       ...arcUV(u0 + r, v1 - r, r, 90, 180, n), ...arcUV(u0 + r, v0 + r, r, 180, 270, n)];
+  const ellUV = (cu, cv, ru, rv, n = 18) => Array.from({ length: n }, (_, i) => {
+    const a = i / n * 2 * Math.PI;
+    return [cu + ru * Math.cos(a), cv + rv * Math.sin(a)];
+  });
+  const PX = x => ([u, v]) => [x, u, v];
+  const PY = y => ([u, v]) => [u, y, v];
+  const PZ = z => ([u, v]) => [u, v, z];
+  const on = (plane, uv) => uv.map(plane);
+
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+  const avg = ps => ps.reduce((s, p) => [s[0] + p[0] / ps.length, s[1] + p[1] / ps.length, s[2] + p[2] / ps.length], [0, 0, 0]);
+  const vis = n => { const r = rotV(n); return r[0] + r[1] + r[2] > 1e-6; };
+  const facing = vis;
+
+  const SHADOW_K = 0.85, SHADOW_LEN = 0.36;
+  const azRad = 108 * Math.PI / 180;
+  const SH = [SHADOW_K * Math.cos(azRad), SHADOW_K * Math.sin(azRad)];
+  const L = norm([-SH[0], -SH[1], 1]);
+  const LIN = norm([.6, .2, 1]);
+  const mix = (a, b, t) => '#' + [1, 3, 5].map(i =>
+    Math.round(parseInt(a.substr(i, 2), 16) * (1 - t) + parseInt(b.substr(i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  const matOf = hex => ({ l: mix(hex, '#ffffff', .08), m: mix(hex, '#0f1b2d', .14), d: mix(hex, '#0f1b2d', .38) });
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const step3 = (d, hi, lo, m) => {
+    const ss = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const a = ss(hi - .18, hi + .18, d), b = ss(lo - .18, lo + .18, d);
+    return a >= 1 ? m.l : b <= 0 ? m.d : a > 0 ? mix(m.m, m.l, a) : b < 1 ? mix(m.d, m.m, b) : m.m;
+  };
+  const tone = (n, m) => step3(dot(rotV(n), L), -.15, -.45, m);
+  const toneI = (n, m) => step3(dot(rotV(n), LIN), .6, .05, m);
+
+  const ink = (d, w = 1.0) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const fill = (d, c, extra = '') => `<path d="${d}" fill="${c}" ${extra}/>`;
+  const face = (d, c) => `<path d="${d}" fill="${c}" stroke="${c}" stroke-width=".6" stroke-linejoin="round"/>`;
+  const shape = (pts, c, w = .9) => fill(pd(pts), c) + (w ? ink(pd(pts), w) : '');
+  const line = (pts, w = .9) => ink(pd(pts, false), w);
+
+  function hull(pts) {
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (const p of pts.reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    lo.pop(); up.pop();
+    return lo.concat(up);
+  }
+  const hullInk = (pts3, w = 1.6) => {
+    const h = hull(pts3.map(p => P(...p)));
+    let a = 0, per = 0;
+    for (let i = 0; i < h.length; i++) {
+      const p = h[i], q = h[(i + 1) % h.length];
+      a += p[0] * q[1] - q[0] * p[1];
+      per += Math.hypot(q[0] - p[0], q[1] - p[1]);
+    }
+    const thick = per ? Math.abs(a) / per / (INK_K * 585) : 0;
+    return ink(sp(h), Math.min(w, .95 + 18 * thick));
+  };
+  function loft(A, B, colour, flip = false) {
+    const n = A.length, cen = avg(A.concat(B));
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = A[i], a1 = A[(i + 1) % n], b1 = B[(i + 1) % n], b0 = B[i];
+      let nr = norm(cross(sub(a1, a0), sub(b0, a0)));
+      if (!isFinite(nr[0])) continue;
+      if (dot(nr, sub(avg([a0, a1, b1, b0]), cen)) < 0) nr = nr.map(v => -v);
+      if (flip) nr = nr.map(v => -v);
+      if (vis(nr)) s += face(pd([a0, a1, b1, b0]), colour(nr));
+    }
+    return s;
+  }
+  function box(x0, y0, z0, x1, y1, z1, m, shade = tone, w = .9) {
+    const F = [
+      [[0, 1, 0], [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]],
+      [[1, 0, 0], [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]],
+      [[0, -1, 0], [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]]],
+      [[-1, 0, 0], [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]]],
+      [[0, 0, 1], [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]],
+      [[0, 0, -1], [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]]],
+    ];
+    return F.filter(([n]) => vis(n)).map(([n, q]) => shape(q, shade(n, m), w)).join('');
+  }
+  function rod(a, b, r, m, shade = toneI, w = .9, r1 = r, n = 12) {
+    const d = norm(sub(b, a));
+    const u = norm(cross(d, Math.abs(d[2]) < .9 ? [0, 0, 1] : [1, 0, 0]));
+    const v = cross(d, u);
+    const ring = (p, rr) => Array.from({ length: n }, (_, i) => {
+      const t = i / n * 2 * Math.PI, c = Math.cos(t) * rr, s2 = Math.sin(t) * rr;
+      return [p[0] + u[0] * c + v[0] * s2, p[1] + u[1] * c + v[1] * s2, p[2] + u[2] * c + v[2] * s2];
+    });
+    const A = ring(a, r), B = ring(b, r1);
+    const capB = vis(d), cap = capB ? B : A, cn = capB ? d : d.map(x => -x);
+    return loft(A, B, nr => shade(nr, m)) + (Math.max(r, r1) > 0 ? fill(pd(cap), shade(cn, m)) + ink(pd(cap), w * .7) : '') + hullInk([...A, ...B], w);
+  }
+  function cylY(x, y0, y1, z, r, m, shade = toneI, w = 1.1, n = 18) {
+    const A = on(PY(y0), ellUV(x, z, r, r, n));
+    const B = on(PY(y1), ellUV(x, z, r, r, n));
+    const capB = vis([0, 1, 0]), cap = capB ? B : A, cn = capB ? [0, 1, 0] : [0, -1, 0];
+    return loft(A, B, nr => shade(nr, m)) + (vis(cn) ? fill(pd(cap), shade(cn, m)) + ink(pd(cap), w * .75) : '') + hullInk([...A, ...B], w);
+  }
+  let _clipN = 0;
+  const clipTo = (pts3, inner) => {
+    const id = uid + 'k' + (++_clipN);
+    return `<clipPath id="${id}"><path d="${pd(pts3)}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
+  };
+  const castShadow = (pts3, z0 = 0, clip = null) => {
+    const k = SHADOW_LEN / SHADOW_K, [sx, sy] = yawTurn(SH);
+    const s = fill(sp(hull(pts3.map(([x, y, z]) => P(x + (z - z0) * sx * k, y + (z - z0) * sy * k, z0)))), SHADOW, 'opacity=".42"');
+    return clip ? clipTo(clip, s) : s;
+  };
+  const boardTop = (x0, y0, x1, y1, h = 3.5, r = 14) => on(PZ(h), rrUV(x0, y0, x1, y1, r, 6));
+  const act = (name, inner) => `<g data-act="${name}">${inner}</g>`;
+  const inkScale = svg => INK_K === 1 ? svg : svg.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${(+w * INK_K).toFixed(2)}"`);
+
+  // Non-crossing Persian callouts (Yekan Bakh FaNum!)
+  function callouts(items, B, vb) {
+    const pts = [];
+    for (const x of [B[0], B[1]]) for (const y of [B[2], B[3]]) for (const z of [B[4], B[5]]) pts.push(P(x, y, z));
+    const xmin = Math.min(...pts.map(p => p[0])), xmax = Math.max(...pts.map(p => p[0])), cx = (xmin + xmax) / 2;
+    const k = INK_K, fs = (compact ? 11.4 : 9.4) * k, hgt = fs * 1.95, gap = hgt + 3.5 * k;
+    const Lc = [], Rc = [];
+    for (const it of items) {
+      const [X, Y] = P(...it.at);
+      (X < cx ? Lc : Rc).push({ ...it, X, Y });
+    }
+    let s = '';
+    const topLim = vb.y + 16 * k;
+    for (const [col, side] of [[Lc, -1], [Rc, 1]]) {
+      col.sort((a, b) => a.Y - b.Y);
+      let y = -1e9;
+      for (const c of col) { c.py = Math.max(c.Y, y + gap, topLim); y = c.py; }
+      const shift = col.length ? Math.max(0, col.reduce((a, c) => a + c.py - c.Y, 0) / col.length) : 0;
+      const room = col.length ? col[0].py - topLim : 0;
+      for (const c of col) c.py -= Math.min(shift, room);
+      for (const c of col) {
+        const w = Math.max(44 * k, c.text.length * fs * .66 + fs * 1.9);
+        let px = side < 0 ? xmin - 10 * k - w / 2 : xmax + 10 * k + w / 2;
+        px = Math.max(vb.x + w / 2 + 4 * k, Math.min(vb.x + vb.width - w / 2 - 4 * k, px));
+        const ex = px - side * w / 2;
+        const bg = c.tone === 'amber' ? '#F7C96B' : c.on ? '#2348E8' : '#FFF8E3';
+        const fg = c.on && c.tone !== 'amber' ? '#FFFFFF' : INK;
+        s += `<g class="tag">`
+          + `<path d="M${f(c.X)} ${f(c.Y)}L${f(ex + side * -5 * k)} ${f(c.py)}L${f(ex)} ${f(c.py)}" fill="none" stroke="${INK}" stroke-width="1"/>`
+          + `<circle cx="${f(c.X)}" cy="${f(c.Y)}" r="${f(1.5 * k)}" fill="${c.tone === 'amber' ? '#C97A06' : INK}"/>`
+          + `<rect x="${f(px - w / 2)}" y="${f(c.py - hgt / 2)}" width="${f(w)}" height="${f(hgt)}" rx="${f(hgt / 2)}" fill="${bg}" stroke="${INK}" stroke-width="1.2"/>`
+          + `<text x="${f(px)}" y="${f(c.py + fs * .35)}" font-size="${f(fs)}" text-anchor="middle" font-family="'Yekan Bakh FaNum',Tahoma,sans-serif" font-weight="700" fill="${fg}">${c.text}</text></g>`;
+      }
+    }
+    return s;
+  }
+
+  /* ---- State ---- */
+  const st = {
+    car: options.car || allCars[0],
+    hood: 0, hoodT: 0,
+    xr: 0, xrT: 0,
+    paintMode: !!options.paintMode,
+    engineOn: false,
+    t: 0,
+    scan: -1, // -1 idle, 0..1 laser scanning x=132 -> x=4
+    labels: !!options.labels,
+    spin: false,
+  };
+
+  /* ---- Panel color resolver (Normal vs Karshenasi paint-coat mode) ---- */
+  function panelMat(panelId) {
+    if (st.paintMode) {
+      return st.car.painted.includes(panelId) ? AMBER_PAINT : GREEN_PAINT;
+    }
+    return matOf(st.car.color);
+  }
+
+  /* ---- Wheel builder (3D rubber tire + alloy rim + 5 rotating spokes + caliper) ---- */
+  function buildWheel(cx, cy, isLeft, rotAng) {
+    const r = 11.2, rRim = 7.0, y0 = isLeft ? cy - 5.8 : cy - 1.2, y1 = isLeft ? cy + 1.2 : cy + 5.8;
+    const outY = isLeft ? y1 + .15 : y0 - .15;
+    const outNorm = isLeft ? [0, 1, 0] : [0, -1, 0];
+    let svg = cylY(cx, y0, y1, 14.5, r, DARK, toneI, 1.3, 18);
+    if (facing(outNorm)) {
+      const rimPts = on(PY(outY), ellUV(cx, 14.5, rRim, rRim, 16));
+      svg += shape(rimPts, METAL.m, .9);
+      // 5 rotating spokes
+      for (let i = 0; i < 5; i++) {
+        const a = rotAng + i * (Math.PI * 2 / 5);
+        svg += line([[cx, outY, 14.5], [cx + Math.cos(a) * (rRim - .8), outY, 14.5 + Math.sin(a) * (rRim - .8)]], 1.35);
+      }
+      svg += shape(on(PY(outY), ellUV(cx, 14.5, 2.2, 2.2, 10)), BLUE_PART.m, .7);
+    }
+    return { box: [[cx - r, y0, 3.5], [cx + r, y1, 25.8]], svg };
+  }
+
+  /* ---- 32+ Real 3D Internal Mechanical Parts (See-Through / X-Ray) ---- */
+  function buildInternals(k) {
+    const parts = [];
+    const put = (b, svg) => parts.push({ box: b, svg });
+    const bx = (x0, y0, z0, x1, y1, z1, m, w = .75) => put([[x0, y0, z0], [x1, y1, z1]], box(x0, y0, z0, x1, y1, z1, m, toneI, w));
+    const engVib = st.engineOn ? Math.sin(st.t * 42) * .45 : 0;
+    const fanAng = st.engineOn ? st.t * 14 : .4;
+
+    // 1-2. Longitudinal Chassis Rails (Left & Right) + Front/Rear Crash Beams
+    bx(10, 17, 12, 123, 21, 15, DARK, .7);
+    bx(10, 47, 12, 123, 51, 15, DARK, .7);
+    bx(122, 14, 13, 126, 54, 17.5, METAL, .8); // Front crash beam
+    bx(7, 15, 13, 11, 53, 17, METAL, .8);      // Rear crash beam
+    bx(102, 17, 12.2, 106, 51, 14.8, DARK, .6); // Front crossmember
+    bx(26, 17, 12.2, 30, 51, 14.8, DARK, .6);   // Rear crossmember
+    bx(89, 12, 15, 91.5, 56, 33, matOf('#B8C1CE'), .7); // Firewall bulkhead
+
+    // 3. Inline-4 Engine Block + Cylinder Head + 4 Animated Pistons
+    const ez = 16.5 + engVib;
+    bx(99, 22, ez, 115, 42, ez + 10.5, METAL, .85);
+    bx(100, 23, ez + 10.5, 114, 41, ez + 14.2, st.engineOn ? BLUE_PART : DARK, .85);
+    for (let i = 0; i < 4; i++) {
+      const py = 25.5 + i * 4.3;
+      const stroke = st.engineOn ? Math.sin(st.t * 24 + i * Math.PI * .5) * 2.2 : 0;
+      const pCol = st.engineOn && stroke > 1.2 ? matOf('#F59E0B') : COPPER;
+      put([[104, py - 1.5, ez + 2], [110, py + 1.5, ez + 10]],
+        rod([107, py, ez + 3.5 + stroke], [107, py, ez + 7.8 + stroke], 1.4, pCol, toneI, .6, 1.4, 8));
+    }
+    // Timing belt & pulleys on right side of block
+    put([[101, 19.5, ez + 2], [112, 22, ez + 11]],
+      cylY(107, 20, 22, ez + 4.5, 2.6, DARK, toneI, .7, 12) +
+      cylY(107, 20, 22, ez + 10, 2.0, COPPER, toneI, .7, 12));
+
+    // 4. Automatic Transmission Gearbox bolted to engine + CV axles to front hubs
+    bx(98, 42, 15.5, 112, 52, 25, matOf('#8EA0B8'), .8);
+    put([[102, 7, 13.5], [106, 22, 15.8]], rod([104, 22, 14.5], [104, 8, 14.5], 1.15, METAL, toneI, .6));
+    put([[102, 51, 13.5], [106, 61, 15.8]], rod([104, 52, 14.5], [104, 60, 14.5], 1.15, METAL, toneI, .6));
+
+    // 5. Radiator + Spinning Cooling Fan + Upper/Lower Coolant Hoses
+    bx(120, 18, 15.5, 123, 50, 29.5, matOf('#6B7C93'), .8);
+    // Cooling fan hub + 4 spinning blades
+    const fanPts = [];
+    let fanSvg = '';
+    for (let i = 0; i < 4; i++) {
+      const a = fanAng + i * Math.PI / 2;
+      const yB = 34 + Math.cos(a) * 6.5, zB = 22.5 + Math.sin(a) * 6.5;
+      fanSvg += line([[119.2, 34, 22.5], [119.2, yB, zB]], 2.1);
+      fanPts.push([119.2, yB, zB]);
+    }
+    fanSvg += shape(on(PX(119.2), ellUV(34, 22.5, 2.2, 2.2, 10)), st.engineOn ? '#2348E8' : DARK.m, .8);
+    put([[118.5, 26, 15.5], [120, 42, 29.5]], fanSvg);
+    // Coolant hoses (port to port!)
+    put([[114, 23, 27], [121, 27, 30]], rod([114, 25, 28.5], [120, 25, 28], .95, DARK, toneI, .55));
+    put([[114, 41, 16], [121, 45, 19]], rod([114, 42, 17.5], [120, 43, 17.5], .95, DARK, toneI, .55));
+
+    // 6. 12V Battery + Air Intake Box
+    bx(93, 46, 25.5, 100, 54.5, 31.5, DARK, .75);
+    bx(94, 47, 31.5, 95.8, 49, 32.8, matOf('#C4302B'), .5); // + terminal
+    bx(94, 51, 31.5, 95.8, 53, 32.8, BLUE_PART, .5);        // - terminal
+    bx(111, 46, 25.5, 118.5, 54, 30.5, DARK, .7);           // Air filter box
+
+    // 7. 4 MacPherson Coil Struts (wheel hubs -> strut towers)
+    for (const [sx, sy] of [[104, 13], [104, 55], [28, 13], [28, 55]]) {
+      let spSvg = rod([sx, sy, 15], [sx, sy, 31], 1.1, METAL, toneI, .6);
+      const zigPts = [];
+      for (let i = 0; i <= 10; i++) {
+        zigPts.push([sx + (i % 2 ? 1.8 : -1.8), sy, 18 + i * 1.1]);
+      }
+      spSvg += ink(pd(zigPts, false), 1.3);
+      put([[sx - 2.2, sy - 2, 15], [sx + 2.2, sy + 2, 31]], spSvg);
+    }
+
+    // 8. Steering Rack + Steering Column + Steering Wheel
+    put([[94, 14, 14], [97, 54, 16.5]], rod([95.5, 15, 15.2], [95.5, 53, 15.2], 1.0, COPPER, toneI, .6));
+    put([[73, 43, 15], [96, 47, 38]], rod([95.5, 45, 16], [74, 45, 36.5], 1.1, DARK, toneI, .65));
+    // Steering wheel ring
+    const swRing = Array.from({ length: 14 }, (_, i) => {
+      const a = i / 14 * Math.PI * 2;
+      return [73.5 - Math.sin(a) * 1.6, 45 + Math.cos(a) * 5.2, 36.5 + Math.sin(a) * 5.0];
+    });
+    put([[71, 39, 31], [76, 51, 42]], ink(pd(swRing), 2.1) + line([[73.5, 40, 36.5], [73.5, 50, 36.5]], 1.2));
+
+    // 9. Exhaust System (Manifold -> Catalytic Converter -> Pipe -> Rear Muffler)
+    bx(78, 30, 11.5, 92, 35, 15, COPPER, .7); // Catalytic converter
+    put([[22, 17, 11.5], [79, 34, 14.5]],
+      rod([78, 32.5, 13], [48, 28, 13], .95, METAL, toneI, .55) +
+      rod([48, 28, 13], [22, 19, 13.5], .95, METAL, toneI, .55));
+    bx(11, 14, 12, 23, 22, 16.5, METAL, .75); // Muffler
+    put([[5, 16, 12.5], [12, 20, 15.5]], rod([11, 18, 14], [5.5, 18, 14], 1.1, DARK, toneI, .6));
+
+    // 10. Fuel Tank ahead of rear axle + Fuel Line
+    bx(25, 24, 13, 40, 46, 19.5, matOf('#2E8B7D'), .8);
+    put([[40, 45, 13], [98, 47, 17]], ink(pd([[40, 46, 15.5], [90, 46, 15.5], [97, 41, 19]], false), 1.0));
+
+    // 11. Cabin Seats, Dashboard & Auto Gear Shifter
+    bx(78, 13, 27, 88, 55, 34.5, DARK, .7); // Dashboard
+    bx(64, 30.5, 15.5, 79, 37.5, 25, DARK, .65); // Center console
+    put([[70, 33, 25], [73, 35, 31]], rod([71.5, 34, 25], [72, 34, 30.2], .85, BLUE_PART, toneI, .6));
+    // Front seats (left driver + right passenger)
+    for (const sy of [16, 38]) {
+      bx(55, sy, 15.5, 69, sy + 14, 21.5, matOf('#69778C'), .7); // Cushion
+      bx(53, sy + .5, 21.5, 58, sy + 13.5, 40, matOf('#69778C'), .7); // Backrest
+    }
+    // Rear bench
+    bx(31, 15, 15.5, 44, 53, 21.5, matOf('#69778C'), .7);
+    bx(28, 15, 21.5, 33, 53, 40, matOf('#69778C'), .7);
+
+    return byDepth(parts);
+  }
+
+  /* ---- Full Scene Renderer ---- */
+  function renderScene(vb) {
+    _clipN = 0;
+    const k = ease(st.xr);
+    const hOpen = ease(st.hood);
+    const wheelAng = st.engineOn ? st.t * 8.5 : .35;
+    let s = '';
+
+    // 1. Inspection Bay Turntable Board
+    const bTop = boardTop(-12, -12, W + 10, D + 12, 3.5, 16);
+    const bBot = on(PZ(0), rrUV(-12, -12, W + 10, D + 12, 16, 6));
+    s += loft(bBot, bTop, n => toneI(n, BOARD)) + fill(pd(bTop), BOARD.l) + ink(pd(bTop), 1.0) + hullInk([...bBot, ...bTop], 1.8);
+    // Subtle circular turntable groove on the inspection pad
+    const ringPts = on(PZ(3.65), ellUV(W / 2, D / 2, 64, 38, 36));
+    s += `<path d="${pd(ringPts)}" fill="none" stroke="#BEB6A5" stroke-width="1.1" stroke-dasharray="5 4"/>`;
+
+    // 2. Flat Blue Cast Shadow clipped to turntable
+    const shadowPts = [
+      [6, 8, 14], [128, 8, 14], [128, 60, 14], [6, 60, 14],
+      [26, 12, 54], [88, 12, 54], [88, 56, 54], [26, 56, 54],
+    ];
+    s += castShadow(shadowPts, 3.5, bTop);
+
+    // 3. Build Exterior Car Body Parts (sorted back-to-front by 3D bounding box!)
+    const extParts = [];
+
+    // 4 Real 3D Wheels
+    extParts.push(buildWheel(104, 60, true, wheelAng));
+    extParts.push(buildWheel(104, 8, false, wheelAng));
+    extParts.push(buildWheel(28, 60, true, wheelAng));
+    extParts.push(buildWheel(28, 8, false, wheelAng));
+
+    // Underbody dark sill
+    extParts.push({
+      box: [[12, 9, 11.5], [122, 59, 15.5]],
+      svg: box(12, 9, 11.5, 122, 59, 15.5, DARK, toneI, .9)
+    });
+
+    // Rear bumper & Trunk module ('trunk')
+    {
+      const tm = panelMat('trunk');
+      let svg = box(6, 8, 15, 27, 60, 35.5, tm, tone, 1.0);
+      if (facing([-1, 0, 0])) {
+        // Taillights & rear license plate
+        svg += shape(on(PX(5.8), rrUV(11, 25, 22, 31.5, 1.5, 3)), '#E03E36', .9);
+        svg += shape(on(PX(5.8), rrUV(46, 25, 57, 31.5, 1.5, 3)), '#E03E36', .9);
+        svg += shape(on(PX(5.8), rrUV(26, 19, 42, 24.5, 1, 2)), '#FFFFFF', .85);
+        svg += shape(on(PX(5.7), rectUV(39, 19.3, 41.7, 24.2)), '#2348E8', .4);
+      }
+      extParts.push({ box: [[5.5, 8, 15], [27, 60, 35.5]], svg });
+    }
+
+    // Center Cabin Lower Body Core + 4 Modular Side Panels (fl, fr, rl, rr)
+    extParts.push({
+      box: [[27, 11, 15], [93, 57, 35.5]],
+      svg: box(27, 11, 15, 93, 57, 35.5, matOf(st.car.color), tone, .75)
+    });
+    // Left rear door/fender ('rl')
+    extParts.push({
+      box: [[26, 56, 15], [59, 60.5, 35.5]],
+      svg: box(26, 56, 15, 59, 60.5, 35.5, panelMat('rl'), tone, .95)
+        + (facing([0, 1, 0]) ? shape(on(PY(60.7), rrUV(44, 29, 51, 31, .8, 2)), DARK.m, .6) : '')
+    });
+    // Left front door/fender ('fl')
+    extParts.push({
+      box: [[59, 56, 15], [100, 60.5, 35.5]],
+      svg: box(59, 56, 15, 100, 60.5, 35.5, panelMat('fl'), tone, .95)
+        + (facing([0, 1, 0]) ? shape(on(PY(60.7), rrUV(65, 29, 72, 31, .8, 2)), DARK.m, .6) : '')
+    });
+    // Right rear door/fender ('rr')
+    extParts.push({
+      box: [[26, 7.5, 15], [59, 12, 35.5]],
+      svg: box(26, 7.5, 15, 59, 12, 35.5, panelMat('rr'), tone, .95)
+        + (facing([0, -1, 0]) ? shape(on(PY(7.3), rrUV(44, 29, 51, 31, .8, 2)), DARK.m, .6) : '')
+    });
+    // Right front door/fender ('fr')
+    extParts.push({
+      box: [[59, 7.5, 15], [100, 12, 35.5]],
+      svg: box(59, 7.5, 15, 100, 12, 35.5, panelMat('fr'), tone, .95)
+        + (facing([0, -1, 0]) ? shape(on(PY(7.3), rrUV(65, 29, 72, 31, .8, 2)), DARK.m, .6) : '')
+    });
+
+    // Engine bay side walls (visible when hood opens!) + Front nose & headlights
+    {
+      const nm = panelMat('hood');
+      let noseSvg = box(100, 8, 15, 128, 60, 32, nm, tone, 1.0);
+      if (facing([1, 0, 0])) {
+        // Grille, headlights, bumper intake, front license plate
+        const hlCol = st.engineOn ? '#FFF4A3' : '#EEF6FA';
+        noseSvg += shape(on(PX(128.2), rrUV(10, 23, 21, 29.5, 2, 3)), hlCol, .95);
+        noseSvg += shape(on(PX(128.2), rrUV(47, 23, 58, 29.5, 2, 3)), hlCol, .95);
+        noseSvg += shape(on(PX(128.2), rrUV(23, 21, 45, 28.5, 2, 3)), DARK.d, .95);
+        // Subtle grille horizontal slats
+        for (const gz of [23.2, 25.0, 26.8]) {
+          noseSvg += line([[128.3, 24.5, gz], [128.3, 43.5, gz]], .75);
+        }
+        noseSvg += shape(on(PX(128.2), rrUV(26, 15.5, 42, 19.5, 1, 2)), '#FFFFFF', .8);
+        noseSvg += shape(on(PX(128.3), rectUV(39.2, 15.7, 41.7, 19.3)), '#2348E8', .35);
+      }
+      extParts.push({ box: [[100, 8, 15], [128.5, 60, 32]], svg: noseSvg });
+    }
+
+    // Mini engine peek when hood is opened in closed mode!
+    if (hOpen > .08 && k < .5) {
+      let peek = box(100, 22, 19, 115, 42, 30, METAL, toneI, .8)
+        + box(101, 23, 30, 114, 41, 33.2, st.engineOn ? BLUE_PART : DARK, toneI, .8)
+        + box(94, 46, 25, 100, 54, 31, DARK, toneI, .7)
+        + rod([116, 15, 31], [116 + Math.cos(hOpen * .76) * 4, 15, 33 + Math.sin(hOpen * .76) * 24], .7, METAL, toneI, .6);
+      extParts.push({ box: [[94, 15, 19], [119, 54, 45]], svg: peek });
+    }
+
+    // Hinged 3D Hood ('hood') — clickable via act('hood', ...)
+    {
+      const hm = panelMat('hood');
+      const ang = hOpen * 44 * Math.PI / 180;
+      const hx0 = 93, hz0 = 35.5, len = 34;
+      const tipX = hx0 + Math.cos(ang) * len;
+      const tipZ = hz0 + Math.sin(ang) * len - (1 - hOpen) * 3.0;
+      const topPoly = [[hx0, 10, hz0], [tipX, 11.5, tipZ], [tipX, 56.5, tipZ], [hx0, 58, hz0]];
+      const botPoly = topPoly.map(([x, y, z]) => [x, y, z - 1.8]);
+      const hNorm = norm([-Math.sin(ang), 0, Math.cos(ang)]);
+      let hSvg = loft(botPoly, topPoly, n => tone(n, hm));
+      if (facing(hNorm)) {
+        hSvg += shape(topPoly, tone(hNorm, hm), 1.05);
+        // Subtle aerodynamic hood creases
+        hSvg += line([[hx0 + 3, 18, hz0 + .2], [tipX - 3, 19, tipZ + .2]], .65);
+        hSvg += line([[hx0 + 3, 50, hz0 + .2], [tipX - 3, 49, tipZ + .2]], .65);
+      } else {
+        hSvg += shape(botPoly, tone(hNorm.map(v => -v), DARK), .95);
+      }
+      extParts.push({
+        box: [[hx0, 10, 31], [128, 58, Math.max(36, tipZ + 1)]],
+        svg: act('hood', hSvg)
+      });
+    }
+
+    // Cabin Greenhouse (tapered loft from beltline z=35.5 to roof z=54.5)
+    {
+      const rm = panelMat('roof');
+      const belt = [[24, 9.5, 35.5], [93, 9.5, 35.5], [93, 58.5, 35.5], [24, 58.5, 35.5]];
+      const roof = [[33, 13.5, 54.5], [78, 13.5, 54.5], [78, 54.5, 54.5], [33, 54.5, 54.5]];
+      let cabSvg = loft(belt, roof, n => tone(n, rm));
+      if (facing([0, 0, 1])) {
+        cabSvg += shape(roof, tone([0, 0, 1], rm), 1.05);
+        // Subtle panoramic sunroof hint + shark-fin antenna
+        cabSvg += shape([[44, 18, 54.7], [71, 18, 54.7], [71, 50, 54.7], [44, 50, 54.7]], DARK.m, .85);
+        cabSvg += shape([[36, 33.5, 54.7], [41, 33.5, 54.7], [37.5, 33.5, 58.5]], DARK.d, .8);
+      }
+      // Front Windshield (facing +x/+z)
+      const wsN = norm([19, 0, 15]);
+      if (facing(wsN)) {
+        const ws = [[90.5, 13, 37.2], [79.5, 16, 52.5], [79.5, 52, 52.5], [90.5, 55, 37.2]];
+        cabSvg += shape(ws, CLEAR.m, 1.0);
+        // Glass reflection streak
+        cabSvg += fill(pd([[88, 22, 40], [81.5, 24, 50.5], [81.5, 29, 50.5], [88, 27, 40]]), '#FFFFFF', 'opacity=".42"');
+      }
+      // Rear Window (facing -x/+z)
+      const rwN = norm([-19, 0, 9]);
+      if (facing(rwN)) {
+        const rw = [[26.2, 13.5, 37.2], [33.5, 16.5, 52.5], [33.5, 51.5, 52.5], [26.2, 54.5, 37.2]];
+        cabSvg += shape(rw, CLEAR.d, .95);
+      }
+      // Left Side Windows (facing +y)
+      if (facing([0, 1, 0])) {
+        cabSvg += shape([[30, 57.6, 37.5], [56, 57.6, 37.5], [56, 54.4, 52.2], [36, 54.4, 52.2]], CLEAR.m, .95);
+        cabSvg += shape([[59, 57.6, 37.5], [87, 57.6, 37.5], [76, 54.4, 52.2], [59, 54.4, 52.2]], CLEAR.m, .95);
+      }
+      // Right Side Windows (facing -y)
+      if (facing([0, -1, 0])) {
+        cabSvg += shape([[30, 10.4, 37.5], [56, 10.4, 37.5], [56, 13.6, 52.2], [36, 13.6, 52.2]], CLEAR.m, .95);
+        cabSvg += shape([[59, 10.4, 37.5], [87, 10.4, 37.5], [76, 13.6, 52.2], [59, 13.6, 52.2]], CLEAR.m, .95);
+      }
+      cabSvg += hullInk([...belt, ...roof], 2.1);
+      extParts.push({ box: [[24, 9.5, 35.5], [93, 58.5, 58.5]], svg: cabSvg });
+    }
+
+    // Side Mirrors (Left & Right — always exist in 3D, sorted properly!)
+    extParts.push({
+      box: [[82, 58, 35], [88, 65, 40.5]],
+      svg: box(82, 59, 35.5, 88, 64.8, 40, panelMat('fl'), tone, .85)
+    });
+    extParts.push({
+      box: [[82, 3, 35], [88, 10, 40.5]],
+      svg: box(82, 3.2, 35.5, 88, 9, 40, panelMat('fr'), tone, .85)
+    });
+
+    const exteriorSvg = byDepth(extParts);
+
+    // 4. Composite Normal vs See-Through (X-Ray) Layering
+    if (k > .02) {
+      // Ghost shell fades smoothly, while 32+ real 3D internals draw crisply on top!
+      s += `<g opacity="${f(1 - .78 * k)}">${exteriorSvg}</g>`;
+      s += `<g opacity="${f(k)}">${buildInternals(k)}</g>`;
+    } else {
+      s += exteriorSvg;
+    }
+
+    // 5. Animated Laser Paint-Thickness Scanner Plane
+    if (st.scan >= 0 && st.scan <= 1) {
+      const sx = 130 - st.scan * 124;
+      const beam = [[sx, 4, 8], [sx, 64, 8], [sx, 64, 58], [sx, 4, 58]];
+      const hitPainted = (sx > 92 && st.car.painted.includes('hood'))
+        || (sx > 56 && sx <= 96 && (st.car.painted.includes('fl') || st.car.painted.includes('fr')))
+        || (sx > 22 && sx <= 56 && (st.car.painted.includes('rl') || st.car.painted.includes('rr')))
+        || (sx <= 22 && st.car.painted.includes('trunk'));
+      const beamCol = hitPainted ? '#C97A06' : '#0E9384';
+      s += `<path d="${pd(beam)}" fill="${beamCol}" opacity=".16" stroke="${beamCol}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+    }
+
+    // 6. Persian Callout Labels (non-crossing, Yekan Bakh FaNum)
+    if (st.labels) {
+      const B = [4, 130, 4, 64, 4, 59];
+      if (k > .55) {
+        s += callouts([
+          { at: [108, 32, 30], text: 'موتور ۴ سیلندر', on: st.engineOn },
+          { at: [105, 48, 22], text: 'گیربکس اتومات', on: st.engineOn },
+          { at: [122, 34, 24], text: 'رادیاتور و فن', on: st.engineOn },
+          { at: [124, 20, 15], text: 'شاسی جلو', on: false },
+          { at: [104, 55, 25], text: 'سیستم تعلیق', on: false },
+          { at: [74, 45, 37], text: 'فرمان و جعبه فرمان', on: false },
+          { at: [32, 36, 17], text: 'باک بنزین', on: false },
+          { at: [17, 18, 14], text: 'اگزوز و کاتالیزور', on: st.engineOn },
+        ], B, vb);
+      } else {
+        const items = [
+          { at: [110, 34, 36 + hOpen * 12], text: st.car.painted.includes('hood') ? 'کاپوت (رنگ‌شده)' : 'کاپوت (فابریک)', tone: st.car.painted.includes('hood') ? 'amber' : '', on: hOpen > .2 },
+          { at: [56, 34, 55], text: 'سقف (فابریک)', on: false },
+          { at: [78, 60.5, 26], text: st.car.painted.includes('fl') ? 'گلگیر جلو (رنگ‌شده)' : 'گلگیر جلو (فابریک)', tone: st.car.painted.includes('fl') ? 'amber' : '', on: false },
+          { at: [38, facing([0, 1, 0]) ? 60.5 : 7.5, 26], text: (st.car.painted.includes('rl') || st.car.painted.includes('rr')) ? 'گلگیر عقب (رنگ‌شده)' : 'گلگیر عقب (فابریک)', tone: (st.car.painted.includes('rl') || st.car.painted.includes('rr')) ? 'amber' : '', on: false },
+          { at: [14, 34, 35], text: 'صندوق (فابریک)', on: false },
+        ];
+        s += callouts(items, B, vb);
+      }
+    }
+
+    return inkScale(s);
+  }
+
+  /* ---- Compute ViewBox Framing ---- */
+  function computeFrame() {
+    OX = OY = 0;
+    const oldY = YAW, oldP = PITCH;
+    setCam(YAW0, PITCH0);
+    const pts = [];
+    for (const x of [-12, W + 10]) for (const y of [-12, D + 12]) for (const z of [0, H + 4]) pts.push(P(x, y, z));
+    setCam(oldY, oldP);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+    const ratio = compact ? 11 / 16 : 10 / 16;
+    const vbW = Math.max(bw / .72, bh / .76 / ratio);
+    const vbH = vbW * ratio;
+    OX = (vbW - bw) / 2 - Math.min(...xs);
+    OY = (vbH - bh) * .48 - Math.min(...ys);
+    INK_K = vbW / 585;
+    return { x: 0, y: 0, width: vbW, height: vbH };
+  }
+
+  const vb = computeFrame();
+
+  /* ---- Mount DOM into hostEl ---- */
+  hostEl.innerHTML = `
+    <div class="cf-stage${st.labels ? '' : ' nolabels'}">
+      <div class="cf-badge-top">
+        <span class="w-2 h-2 rounded-full inline-block" style="background:var(--green)"></span>
+        <span class="cf-car-name">${esc(st.car.name)}</span>
+      </div>
+      <div class="cf-toast" role="status"></div>
+      <div class="cf-drag-cue">بکشید و ۳۶۰ درجه بچرخانید</div>
+      <svg viewBox="0 0 ${f(vb.width)} ${f(vb.height)}" role="img" aria-label="مدل سه‌بعدی تعاملی خودروچی">
+        <defs>
+          <filter id="${uid}-hand" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="${(0.042 / INK_K).toFixed(4)}" numOctaves="2" seed="4" result="warp"/>
+            <feDisplacementMap in="SourceGraphic" in2="warp" scale="${(1.8 * INK_K).toFixed(2)}" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+        <g class="cf-art" filter="url(#${uid}-hand)"></g>
+      </svg>
+    </div>
+    <div class="cf-bar">
+      <div class="cf-pills">
+        <button type="button" class="cf-btn blue" data-cmd="xr" aria-pressed="false">نمای فنی X-Ray</button>
+        <button type="button" class="cf-btn amber" data-cmd="paint" aria-pressed="${st.paintMode}">کارشناسی رنگ</button>
+        <button type="button" class="cf-btn" data-cmd="hood" aria-pressed="false">باز کردن کاپوت</button>
+        ${compact ? '' : '<button type="button" class="cf-btn" data-cmd="scan" aria-pressed="false">اسکن ضخامت رنگ</button>'}
+        ${compact ? '' : '<button type="button" class="cf-btn" data-cmd="engine" aria-pressed="false">روشن کردن موتور</button>'}
+        <button type="button" class="cf-btn" data-cmd="labels" aria-pressed="${st.labels}">برچسب‌ها</button>
+      </div>
+      <div class="cf-pills">
+        <button type="button" class="cf-btn" data-cmd="spin" aria-pressed="false">چرخان</button>
+        <button type="button" class="cf-btn" data-cmd="reset">نمای جلو</button>
+      </div>
+    </div>`;
+
+  const stageEl = hostEl.querySelector('.cf-stage');
+  const svgEl = hostEl.querySelector('svg');
+  const artEl = hostEl.querySelector('.cf-art');
+  const toastEl = hostEl.querySelector('.cf-toast');
+  const carNameEl = hostEl.querySelector('.cf-car-name');
+
+  let flashTimer = 0;
+  function flash(msg, ms = 2200) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  function draw() {
+    artEl.innerHTML = renderScene(vb);
+  }
+
+  /* ---- Unified RAF Animator ---- */
+  const steps = new Set();
+  let driving = false, lastT = 0;
+  function frame() {
+    if (!driving) return;
+    driving = false;
+    const now = performance.now();
+    const dt = Math.max(0, Math.min(.05, (now - lastT) / 1000));
+    lastT = now;
+    for (const fn of [...steps]) if (fn(dt) === false) steps.delete(fn);
+    draw();
+    if (steps.size) drive();
+  }
+  function drive() {
+    if (driving) return;
+    driving = true;
+    requestAnimationFrame(frame);
+  }
+  function animate(fn) {
+    if (!steps.size && !driving) lastT = performance.now();
+    steps.add(fn);
+    drive();
+  }
+
+  /* ---- Orbit Drag (full 360°) & Double-click Reset ---- */
+  let drag = null, camAnim = 0;
+  function camTo(y, p, ms = 550) {
+    const y0 = YAW, p0 = PITCH, dy = ((y - y0 + 540) % 360) - 180, id = ++camAnim;
+    let elapsed = 0;
+    animate(dt => {
+      if (id !== camAnim) return false;
+      elapsed += dt * 1000;
+      const t = Math.min(1, elapsed / (reduce ? 1 : ms)), e = ease(t);
+      setCam(y0 + dy * e, p0 + (p - p0) * e);
+      return t < 1;
+    });
+  }
+  svgEl.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const hitAct = e.target.closest('[data-act]');
+    if (hitAct && hitAct.dataset.act === 'hood') {
+      e.preventDefault();
+      toggleHood();
+      return;
+    }
+    camAnim++;
+    drag = { x: e.clientX, y: e.clientY, yaw: YAW, pitch: PITCH };
+    svgEl.classList.add('drag');
+    try { svgEl.setPointerCapture(e.pointerId); } catch {}
+  });
+  svgEl.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const k = 320 / Math.max(240, svgEl.getBoundingClientRect().width);
+    setCam(drag.yaw + (e.clientX - drag.x) * .55 * k, drag.pitch + (e.clientY - drag.y) * .35 * k);
+    draw();
+  });
+  const endDrag = () => { drag = null; svgEl.classList.remove('drag'); };
+  svgEl.addEventListener('pointerup', endDrag);
+  svgEl.addEventListener('pointercancel', endDrag);
+  svgEl.addEventListener('dblclick', () => camTo(YAW0, PITCH0));
+
+  /* ---- Playable Controls ---- */
+  function syncButtons() {
+    const set = (cmd, val) => {
+      const b = hostEl.querySelector(`[data-cmd="${cmd}"]`);
+      if (b) b.setAttribute('aria-pressed', String(!!val));
+    };
+    set('xr', st.xrT > 0);
+    set('paint', st.paintMode);
+    set('hood', st.hoodT > 0);
+    set('engine', st.engineOn);
+    set('labels', st.labels);
+    set('spin', st.spin);
+    stageEl.classList.toggle('nolabels', !st.labels);
+  }
+
+  function toggleXR() {
+    st.xrT = st.xrT ? 0 : 1;
+    syncButtons();
+    if (st.xrT) flash('نمای فنی فعال شد — موتور، گیربکس و شاسی قابل بررسی است');
+    animate(dt => {
+      const dir = Math.sign(st.xrT - st.xr);
+      st.xr = Math.min(1, Math.max(0, st.xr + dir * dt / (reduce ? .01 : .55)));
+      return st.xr !== st.xrT;
+    });
+  }
+  function toggleHood() {
+    st.hoodT = st.hoodT ? 0 : 1;
+    syncButtons();
+    if (st.hoodT) flash('کاپوت باز شد — روی کاپوت کلیک کنید تا بسته شود');
+    animate(dt => {
+      const dir = Math.sign(st.hoodT - st.hood);
+      st.hood = Math.min(1, Math.max(0, st.hood + dir * dt / (reduce ? .01 : .42)));
+      return st.hood !== st.hoodT;
+    });
+  }
+  function togglePaint() {
+    st.paintMode = !st.paintMode;
+    syncButtons();
+    if (st.paintMode) {
+      const pCount = st.car.painted.length;
+      flash(pCount ? `${fa(pCount)} ناحیه رنگ‌شده (کهربایی) تشخیص داده شد` : 'تمام بدنه فابریک و بی‌رنگ (سبز)');
+    }
+    draw();
+  }
+  function runPaintScan() {
+    st.paintMode = true;
+    st.scan = 0;
+    syncButtons();
+    flash('اسکن لیزری ضخامت رنگ در حال اجراست…', 1800);
+    animate(dt => {
+      st.scan += dt / (reduce ? .05 : 1.7);
+      if (st.scan >= 1) {
+        st.scan = -1;
+        const bad = st.car.painted;
+        flash(bad.length
+          ? `نتیجه اسکن: ${bad.map(p => panelNameFa[p]).join(' و ')} حدود ۳۴۰ میکرون (رنگ‌شده)`
+          : 'نتیجه اسکن: میانگین ضخامت رنگ ۱۲۰ میکرون — کاملاً فابریک', 3200);
+        return false;
+      }
+      return true;
+    });
+  }
+  function toggleEngine() {
+    st.engineOn = !st.engineOn;
+    syncButtons();
+    if (st.engineOn) {
+      flash('موتور روشن شد — پیستون‌ها، فن رادیاتور و چرخ‌ها فعال‌اند');
+      animate(dt => {
+        if (!st.engineOn) return false;
+        st.t += dt;
+        return true;
+      });
+    } else {
+      draw();
+    }
+  }
+  function toggleSpin() {
+    st.spin = !st.spin;
+    syncButtons();
+    if (st.spin) {
+      animate(dt => {
+        if (!st.spin) return false;
+        if (!drag) setCam(YAW + dt * 22, PITCH);
+        return true;
+      });
+    }
+  }
+
+  hostEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-cmd]');
+    if (!b) return;
+    const cmd = b.dataset.cmd;
+    if (cmd === 'xr') toggleXR();
+    else if (cmd === 'paint') togglePaint();
+    else if (cmd === 'hood') toggleHood();
+    else if (cmd === 'scan') runPaintScan();
+    else if (cmd === 'engine') toggleEngine();
+    else if (cmd === 'labels') { st.labels = !st.labels; syncButtons(); draw(); }
+    else if (cmd === 'spin') toggleSpin();
+    else if (cmd === 'reset') { st.spin = false; syncButtons(); camTo(YAW0, PITCH0); }
+  });
+
+  function setCar(car, opts = {}) {
+    st.car = car;
+    carNameEl.textContent = car.name;
+    if (opts.paintMode != null) st.paintMode = opts.paintMode;
+    syncButtons();
+    draw();
+  }
+
+  function resetState() {
+    st.xr = st.xrT = 0;
+    st.hood = st.hoodT = 0;
+    st.labels = !!options.labels;
+    st.paintMode = !!options.paintMode;
+    st.engineOn = false;
+    st.spin = false;
+    setCam(YAW0, PITCH0);
+    syncButtons();
+    draw();
+  }
+
+  draw();
+  return { st, setCar, draw, camTo, runPaintScan, toggleXR, resetState };
+}
+
+/* ============================================================================
+   3. MOUNT HERO 3D + MODAL 3D INSPECTOR
+   ============================================================================ */
+const hero3d = createCar3DWidget($('#hero3dWrap'), { car: allCars[0], compact: true, paintMode: true, labels: false });
+const modal3d = createCar3DWidget($('#modal3dWrap'), { car: allCars[0], compact: false, paintMode: true, labels: true });
+
+const modalEl = $('#modal3d');
+function renderModalCar(car) {
+  modal3d.setCar(car, { paintMode: true });
+  $('#modalTitle').textContent = `کارشناسی سه‌بعدی ${car.name}`;
+  const b = $('#modalSrcBadge');
+  b.className = `src src-${car.src}`;
+  b.textContent = srcName[car.src];
+  $('#modalSub').textContent = `مدل ${car.year}  •  کارکرد ${car.km} کیلومتر  •  ${car.price} ${car.unit} تومان`;
+
+  // Update switcher tabs
+  $('#modalCarTabs').innerHTML = allCars.map(c => `
+    <button type="button" class="sw-pill" role="tab" data-car-id="${c.id}" aria-pressed="${c.id === car.id}">
+      <i class="w-2 h-2 rounded-full inline-block" style="background:var(--${c.src})"></i>
+      ${esc(c.name)}
+    </button>`).join('');
+
+  // Update telemetry cards
+  const paintText = car.painted.length
+    ? `${fa(car.painted.length)} ناحیه رنگ‌شده (${car.painted.map(p => panelNameFa[p]).join('، ')})`
+    : 'کاملاً بی‌رنگ (ضخامت فابریک ۱۲۰ میکرون)';
+  const paintTone = car.painted.length ? 'var(--amber)' : 'var(--green)';
+  $('#modalTelemetry').innerHTML = `
+    <div class="tele-box">
+      <div class="text-[11.5px] font-semibold" style="color:var(--muted)">وضعیت رنگ و بدنه</div>
+      <div class="text-[13px] font-bold mt-1" style="color:${paintTone}">${paintText}</div>
+    </div>
+    <div class="tele-box">
+      <div class="text-[11.5px] font-semibold" style="color:var(--muted)">موتور و گیربکس</div>
+      <div class="text-[13px] font-bold mt-1">${esc(car.engineHealth)}</div>
+    </div>
+    <div class="tele-box">
+      <div class="text-[11.5px] font-semibold" style="color:var(--muted)">امتیاز ارزش خرید</div>
+      <div class="text-[15px] font-extrabold mt-0.5 num" style="color:${car.score >= 80 ? 'var(--green)' : car.score >= 60 ? 'var(--blue)' : 'var(--amber)'}">${fa(car.score)} از ۱۰۰</div>
+    </div>`;
+}
+
+function openInspector(carId = 1) {
+  const car = allCars.find(c => c.id === carId) || allCars[0];
+  renderModalCar(car);
+  modalEl.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeInspector() {
+  modalEl.classList.remove('open');
+  document.body.style.overflow = '';
+}
+$('#open3dTop').onclick = () => openInspector(allCars[3].id);
+$('#closeModal3d').onclick = closeInspector;
+modalEl.addEventListener('click', e => { if (e.target === modalEl) closeInspector(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && modalEl.classList.contains('open')) closeInspector(); });
+$('#modalCarTabs').addEventListener('click', e => {
+  const btn = e.target.closest('[data-car-id]');
+  if (!btn) return;
+  const car = allCars.find(c => c.id === Number(btn.dataset.carId));
+  if (car) renderModalCar(car);
+});
+
+/* ============================================================================
+   4. HERO GREETING, TILES & TYPEWRITER PLACEHOLDER
+   ============================================================================ */
+$('#greet').innerHTML = 'سلام! دنبال چه ماشینی هستی؟'
+  .split(' ')
+  .map((w, i) => `<span style="animation-delay:${i * 55}ms">${w}</span>`)
+  .join(' ');
+
+const tiles = [
+  ['search', 'پیدا کردن ماشین', 'اتومات بی‌رنگ زیر ۱ میلیارد تو تهران'],
+  ['scale', 'مقایسه بین پلتفرم‌ها', 'آگهی‌های تارا اتومات رو مقایسه کن'],
+  ['chat', 'سؤال درباره ماشین', '۲۰۷ بهتره یا کوییک برای ترافیک؟'],
+  ['compass', 'خارج از موضوع', 'طرز تهیه قورمه‌سبزی'],
+];
+$('#suggest').innerHTML = tiles.map(([ico, t, p], k) => `
+  <button type="button" class="tile" style="animation-delay:${220 + k * 65}ms" data-p="${esc(p)}">
+    <span class="tile-ico" aria-hidden="true">${ICONS[ico]}</span>
+    <div class="min-w-0">
+      <div class="text-xs font-semibold" style="color:var(--muted)">${t}</div>
+      <div class="text-[13.5px] mt-0.5 font-bold leading-snug">${p}</div>
+    </div>
+  </button>`).join('');
+document.querySelectorAll('.tile').forEach(b => b.onclick = () => send(b.dataset.p));
+
+const examples = [
+  'یه ماشین اتومات بی‌رنگ زیر ۱ میلیارد…',
+  'آگهی‌های تارا رو مقایسه کن…',
+  'با ۸۰۰ میلیون چی بخرم؟',
+  'این آگهی گرون نیست؟'
+];
+(async function typeLoop() {
+  let i = 0;
+  while (true) {
+    const t = examples[i++ % examples.length];
+    for (let k = 0; k <= t.length; k++) { q.placeholder = t.slice(0, k); await wait(42); }
+    await wait(1600);
+    for (let k = t.length; k >= 0; k -= 2) { q.placeholder = t.slice(0, k); await wait(16); }
+  }
+})();
+
+/* ============================================================================
+   5. SIGNATURE SVG PIECES (side car + 2D body paint map)
+   ============================================================================ */
+function sideCar(fillCol, stroke = '#0F1B2D') {
+  return `<svg class="side" viewBox="0 0 120 48" aria-hidden="true">
+    <ellipse cx="61" cy="44" rx="52" ry="3" fill="rgba(15,27,45,.12)"/>
+    <path d="M8 34 L10 26 Q12 22 20 21 L38 20 L50 11 Q53 9 58 9 L80 9 Q86 9 90 13 L98 20 L108 22 Q114 24 114 30 L114 34 Z" fill="${fillCol}" stroke="${stroke}" stroke-opacity=".28" stroke-width="1"/>
+    <path d="M42 20 L52 12 L66 12 L66 20 Z M70 12 L83 12 L91 20 L70 20 Z" fill="#1B2A44" opacity=".78"/>
+    <circle cx="30" cy="36" r="7.5" fill="#1B2533"/><circle cx="30" cy="36" r="3" fill="#C9D1DD"/>
+    <circle cx="92" cy="36" r="7.5" fill="#1B2533"/><circle cx="92" cy="36" r="3" fill="#C9D1DD"/>
+  </svg>`;
+}
+
+function bodyMap(painted = []) {
+  const P = (id, x, y, w, h, r = 3) => {
+    const bad = painted.includes(id);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${bad ? '#F6C77A' : '#BFE6E0'}" stroke="${bad ? '#C97A06' : '#0E9384'}" stroke-width="1"/>`;
+  };
+  return `<svg viewBox="0 0 40 80" width="22" height="44" role="img" aria-label="${painted.length ? 'دارای رنگ‌شدگی' : 'بدنه سالم'}">
+    ${P('hood', 9, 4, 22, 16, 6)}${P('roof', 10, 30, 20, 20)}${P('trunk', 10, 62, 20, 13, 5)}
+    ${P('fl', 2, 22, 6, 18)}${P('rl', 2, 42, 6, 18)}${P('fr', 32, 22, 6, 18)}${P('rr', 32, 42, 6, 18)}
+  </svg>`;
+}
+
+function carCard(c, i) {
+  return `<article class="car" style="animation-delay:${i * 95}ms" data-id="${c.id}">
+    <div class="photo" style="background:${c.tint}">
+      ${sideCar(c.color)}
+      <span class="src src-${c.src} absolute top-2.5 right-2.5">${srcName[c.src]}</span>
+    </div>
+    <div class="p-3.5 flex-1 flex flex-col">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-extrabold text-[15px] truncate">${esc(c.name)}</div>
+          <div class="text-xs mt-0.5 num" style="color:var(--muted)">${c.year} • ${c.km} کیلومتر</div>
+        </div>
+        ${bodyMap(c.painted)}
+      </div>
+      <div class="mt-2.5 flex items-baseline gap-1 num">
+        <span class="text-xl font-black">${c.price}</span>
+        <span class="text-xs font-semibold" style="color:var(--muted)">${c.unit} تومان</span>
+      </div>
+      <div class="mt-2 text-xs font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1.5" style="background:${c.painted.length ? 'var(--amber-soft)' : 'var(--green-soft)'};color:${c.painted.length ? 'var(--amber)' : 'var(--green)'}">
+        ${c.painted.length ? ICONS.alert : ICONS.check}
+        <span>${esc(c.why)}</span>
+      </div>
+      <button type="button" class="inspect-btn" data-inspect-id="${c.id}">
+        ${ICONS.cube}
+        <span>کارشناسی سه‌بعدی رنگ و فنی</span>
+      </button>
+    </div>
+  </article>`;
+}
+
+/* ============================================================================
+   6. CHAT PRIMITIVES & 4 INTENT FLOWS (search, compare, qa, off_topic)
+   ============================================================================ */
+function addUser(text) {
+  const el = document.createElement('div');
+  el.className = 'self-start max-w-[82%] px-4 py-3 text-[14.5px] font-medium bubble-user msg-in';
+  el.textContent = text;
+  thread.appendChild(el);
+}
+function addBot() {
+  const row = document.createElement('div');
+  row.className = 'flex gap-3 items-start msg-in';
+  row.innerHTML = `<div class="avatar" aria-hidden="true">خ</div><div class="body flex-1 min-w-0 text-[14.5px] leading-8"></div>`;
+  thread.appendChild(row);
+  return row.querySelector('.body');
+}
+async function stream(el, segs) {
+  const p = document.createElement('p');
+  p.className = 'cursor m-0';
+  el.appendChild(p);
+  for (const s of segs) {
+    const [t, b] = Array.isArray(s) ? s : [s, false];
+    const span = document.createElement(b ? 'strong' : 'span');
+    p.appendChild(span);
+    for (const w of t.split(' ')) { span.textContent += w + ' '; await wait(28); }
+  }
+  p.classList.remove('cursor');
+  return p;
+}
+function tick(el, from, to, ms = 650) {
+  const t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / (reduce ? 1 : ms));
+    el.textContent = fa(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+async function roadSearch(el, plan) {
+  const pos = [22, 50, 78];
+  const wrap = document.createElement('div');
+  wrap.className = 'road-card';
+  wrap.innerHTML = `
+    <div class="text-xs font-semibold mb-2 flex items-center justify-between" style="color:var(--muted)">
+      <span class="st">در حال بررسی آگهی‌های دیوار، باما و شیپور…</span>
+      <span class="total num"></span>
+    </div>
+    <div class="road moving">
+      <div class="lane"></div>
+      ${plan.map((p, i) => `<div class="station" data-i="${i}" style="right:${pos[i]}%"></div>`).join('')}
+      <div class="runner">${sideCar('#2348E8', '#2348E8')}</div>
+    </div>
+    <div class="relative h-6 mt-2">
+      ${plan.map(([p], i) => `<div class="slabel num" data-i="${i}" style="right:${pos[i]}%">${srcName[p]} <span class="count font-extrabold">–</span></div>`).join('')}
+    </div>`;
+  el.appendChild(wrap);
+  const runner = wrap.querySelector('.runner');
+  let sum = 0;
+  for (let i = 0; i < plan.length; i++) {
+    const [p, n] = plan[i];
+    await wait(70);
+    runner.style.right = `calc(${pos[i]}% - 23px)`;
+    await wait(620);
+    const stNode = wrap.querySelector(`.station[data-i="${i}"]`);
+    stNode.classList.add('hit');
+    stNode.style.background = `var(--${p})`;
+    const lb = wrap.querySelector(`.slabel[data-i="${i}"]`);
+    lb.style.color = `var(--${p})`;
+    tick(lb.querySelector('.count'), 0, n, 460);
+    sum += n;
+    await wait(320);
+  }
+  runner.style.right = 'calc(95% - 23px)';
+  await wait(550);
+  wrap.querySelector('.road').classList.remove('moving');
+  wrap.querySelector('.st').innerHTML = `<span class="inline-flex items-center gap-1" style="color:var(--green)">${ICONS.check} جستجو کامل شد</span>`;
+  wrap.querySelector('.total').innerHTML = `<strong style="color:var(--ink)">${fa(sum)}</strong> آگهی بررسی شد`;
+  return sum;
+}
+
+async function replySearch(el) {
+  await roadSearch(el, [['divar', 12], ['bama', 8], ['sheypoor', 5]]);
+  await stream(el, [
+    'از بین این آگهی‌ها ', ['۳ مورد', true],
+    ' دقیقاً با شرط‌هات جورن. هر فیلتر رو برداری لیست همین‌جا به‌روز می‌شه؛ برای دیدن رنگ و قطعات فنی هم روی دکمه سه‌بعدی هر کارت بزن.'
+  ]);
+
+  const chips = document.createElement('div');
+  chips.className = 'flex flex-wrap gap-2 my-3 items-center';
+  const filters = [
+    ['city', 'pin', 'تهران'],
+    ['gear', 'gear', 'اتومات'],
+    ['body', 'shield', 'بی‌رنگ'],
+    ['price', 'wallet', 'تا ۱ میلیارد']
+  ];
+  chips.innerHTML = filters.map(([k, ico, t], n) => `
+    <span class="chip" data-k="${k}" style="animation-delay:${n * 60}ms">
+      <span style="color:var(--blue)" aria-hidden="true">${ICONS[ico]}</span>
+      <span>${t}</span>
+      <button type="button" class="xbtn" aria-label="حذف فیلتر ${t}">${ICONS.x}</button>
+    </span>`).join('')
+    + `<span class="text-xs font-semibold ms-1 num" style="color:var(--muted)"><span class="matched">۳</span> نتیجه</span>`;
+  el.appendChild(chips);
+
+  const list = document.createElement('div');
+  list.className = 'cars';
+  const shown = allCars.filter(c => !c.needs && !c.compareOnly);
+  list.innerHTML = shown.map(carCard).join('');
+  el.appendChild(list);
+
+  let matched = 3;
+  chips.querySelectorAll('.chip .xbtn').forEach(btn => btn.onclick = async () => {
+    const chip = btn.parentElement, k = chip.dataset.k;
+    await chip.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.75)' }], { duration: reduce ? 1 : 180 }).finished;
+    chip.remove();
+    const add = k === 'body' ? 1 : 0;
+    if (add) {
+      const c = allCars.find(x => x.needs === 'body');
+      list.insertAdjacentHTML('afterbegin', carCard(c, 0));
+      list.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+    const el2 = chips.querySelector('.matched');
+    const prev = matched;
+    matched += add;
+    tick(el2, prev, matched, 380);
+  });
+}
+
+async function replyCompare(el) {
+  await roadSearch(el, [['divar', 4], ['bama', 3], ['sheypoor', 2]]);
+  await stream(el, [
+    'تارا اتومات ۱۴۰۱ رو در هر سه پلتفرم پیدا کردم. جایگاه قیمت هر آگهی نسبت به ',
+    ['میانگین بازار', true], ' و امتیاز ارزش خریدش رو ببین:'
+  ]);
+
+  const min = 900, max = 1080, pct = v => (v - min) / (max - min) * 100;
+  const ads = [
+    { carId: 2, src: 'divar', price: 980, label: '۹۸۰ م', km: '۴۲ هزار', painted: [], score: 86, verdict: 'معامله خوب', tone: 'green' },
+    { carId: 2, src: 'bama', price: 1020, label: '۱٫۰۲ ب', km: '۳۸ هزار', painted: [], score: 62, verdict: 'منصفانه', tone: 'muted' },
+    { carId: 5, src: 'sheypoor', price: 940, label: '۹۴۰ م', km: '۶۱ هزار', painted: ['rr', 'hood'], score: 48, verdict: 'ارزون — بررسی کن', tone: 'amber' },
+  ];
+  const boxEl = document.createElement('div');
+  boxEl.className = 'mt-3 rounded-[18px] border bg-white p-4 msg-in';
+  boxEl.style.borderColor = 'var(--line)';
+  boxEl.innerHTML = `
+    <div class="flex justify-between text-xs font-semibold mb-1 num" style="color:var(--muted)">
+      <span>ارزون‌تر</span><span>میانگین ۹۹۰ میلیون</span><span>گرون‌تر</span>
+    </div>
+    <div class="track">
+      <div class="bar"></div>
+      <div class="avg" style="right:${pct(990)}%"></div>
+      ${ads.map((a, i) => `<div class="pin num" data-i="${i}" style="right:${pct(990)}%"><span class="lbl" style="color:var(--${a.src})">${a.label}</span><span class="dot" style="background:var(--${a.src})"></span></div>`).join('')}
+    </div>
+    <div class="grid sm:grid-cols-3 gap-3 mt-4">
+      ${ads.map(a => `
+        <div class="rounded-2xl p-3 flex flex-col justify-between gap-2.5 border" style="background:var(--paper);border-color:var(--line)">
+          <div class="flex items-center gap-3">
+            <svg class="ring-score flex-none" width="52" height="52" viewBox="0 0 40 40">
+              <circle cx="20" cy="20" r="16" fill="none" stroke="#DDE2EC" stroke-width="4"/>
+              <circle class="val" cx="20" cy="20" r="16" fill="none" stroke="var(--${a.tone === 'muted' ? 'muted' : a.tone})" stroke-width="4" stroke-linecap="round"
+                stroke-dasharray="100.5" stroke-dashoffset="100.5" data-score="${a.score}" transform="rotate(-90 20 20)"/>
+              <text x="20" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#0F1B2D" class="num">${fa(a.score)}</text>
+            </svg>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2"><span class="src src-${a.src}">${srcName[a.src]}</span>${bodyMap(a.painted)}</div>
+              <div class="text-xs mt-1 num" style="color:var(--muted)">${a.km} کیلومتر</div>
+              <div class="text-xs font-extrabold mt-0.5" style="color:var(--${a.tone === 'muted' ? 'muted' : a.tone})">${a.verdict}</div>
+            </div>
+          </div>
+          <button type="button" class="inspect-btn !mt-0 !min-h-[32px] !text-[11.5px]" data-inspect-id="${a.carId}">
+            ${ICONS.cube}
+            <span>بررسی سه‌بعدی بدنه</span>
+          </button>
+        </div>`).join('')}
+    </div>`;
+  el.appendChild(boxEl);
+  await wait(120);
+  boxEl.querySelectorAll('.pin').forEach((p, i) => setTimeout(() => p.style.right = pct(ads[i].price) + '%', reduce ? 0 : i * 130));
+  boxEl.querySelectorAll('circle.val').forEach(c => c.style.strokeDashoffset = 100.5 * (1 - c.dataset.score / 100));
+  await wait(850);
+  await stream(el, [
+    'جمع‌بندی: ', ['آگهی دیوار', true],
+    ' تمیزترین خریده — بی‌رنگ و نزدیک میانگین بازار. آگهی شیپور ۵٪ ارزون‌تره ولی گلگیر عقب و کاپوتش رنگ داره و کارکردش بالاتره.'
+  ]);
+  el.insertAdjacentHTML('beforeend', `
+    <div class="chip mt-2" style="background:var(--amber-soft);border-color:var(--amber-line);color:var(--amber)">
+      ${ICONS.alert}
+      <span>قیمت شیپور غیرعادی پایینه — قبل از بیعانه، کارشناسی رنگ و دیاگ بگیر</span>
+    </div>`);
+}
+
+async function replyQA(el) {
+  const p = document.createElement('p');
+  p.className = 'text-xs font-semibold m-0';
+  p.style.color = 'var(--muted)';
+  p.textContent = 'در حال تحلیل…';
+  el.appendChild(p);
+  await wait(600);
+  p.remove();
+  await stream(el, [
+    'برای ترافیک تهران ', ['۲۰۷ اتومات', true],
+    ' انتخاب راحت‌تریه: گیربکس اتومات و کابین کم‌صداتر داره. ', ['کوییک', true],
+    ' ارزون‌تره و قطعاتش همه‌جا پیدا می‌شه، ولی دنده‌ایش توی ترافیک سنگین خسته‌ت می‌کنه.'
+  ]);
+  el.insertAdjacentHTML('beforeend', `
+    <div class="flex flex-wrap gap-2 mt-3">
+      <button type="button" class="chip follow">آگهی‌های هر دو رو نشون بده</button>
+      <button type="button" class="chip" data-inspect-id="1">${ICONS.cube}<span>نمای فنی ۲۰۷ اتومات</span></button>
+    </div>`);
+  el.querySelector('.follow').onclick = () => send('اتومات بی‌رنگ زیر ۱ میلیارد تو تهران');
+}
+
+async function replyGuard(el) {
+  await wait(250);
+  const card = document.createElement('div');
+  card.className = 'rounded-[18px] border bg-white p-5 text-center msg-in';
+  card.style.borderColor = 'var(--line)';
+  card.innerHTML = `
+    <div class="mx-auto w-14 h-14 rounded-2xl grid place-items-center" style="background:var(--blue-soft)">
+      <svg class="uturn" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M9.6 11.2 3.5 9.5M14.4 11.2l6.1-1.7"/>
+      </svg>
+    </div>
+    <div class="font-extrabold text-[15px] mt-3">این مسیر به ماشین نمی‌رسه</div>
+    <div class="text-sm mt-1" style="color:var(--muted)">من فقط برای پیدا کردن، مقایسه و کارشناسی خودرو ساخته شدم. یکی از این مسیرها رو امتحان کن:</div>
+    <div class="flex flex-wrap justify-center gap-2 mt-4">
+      ${['اتومات بی‌رنگ زیر ۱ میلیارد تو تهران', 'آگهی‌های تارا اتومات رو مقایسه کن'].map((s, i) => `<button type="button" class="chip back" style="animation-delay:${350 + i * 80}ms">${s}</button>`).join('')}
+    </div>`;
+  el.appendChild(card);
+  card.querySelectorAll('.back').forEach(b => b.onclick = () => send(b.textContent));
+}
+
+function route(t) {
+  if (/قورمه|غذا|آشپزی|recipe|هوا|weather/i.test(t)) return replyGuard;
+  if (/مقایسه|compare/i.test(t)) return replyCompare;
+  if (/بهتره|کدوم|چی بخرم|[?؟]/.test(t)) return replyQA;
+  return replySearch;
+}
+
+// Delegated listener for any "کارشناسی سه‌بعدی" button inside thread cards
+thread.addEventListener('click', e => {
+  const btn = e.target.closest('[data-inspect-id]');
+  if (!btn) return;
+  openInspector(Number(btn.dataset.inspectId));
+});
+
+/* ============================================================================
+   7. SEND + CENTER -> BOTTOM FLIP GLIDE
+   ============================================================================ */
+let busy = false;
+async function send(text) {
+  text = (text || '').trim().slice(0, 200);
+  if (!text || busy) return;
+  busy = true;
+  sendBtn.disabled = true;
+
+  if (!app.classList.contains('chatting')) {
+    const comp = $('.ring-wrap');
+    const hero = $('#hero'), sug = $('#suggest');
+    await Promise.all([hero, sug].map(n =>
+      n.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: reduce ? 1 : 200, fill: 'forwards' }).finished
+    ));
+    const first = comp.getBoundingClientRect();
+    hero.style.display = sug.style.display = 'none';
+    app.classList.add('chatting');
+    thread.classList.remove('hidden');
+    thread.classList.add('flex');
+    const last = comp.getBoundingClientRect();
+    comp.animate([{ transform: `translateY(${first.top - last.top}px)` }, { transform: 'none' }], {
+      duration: reduce ? 1 : 540,
+      easing: 'cubic-bezier(.2, .85, .25, 1)'
+    });
+  }
+
+  addUser(text);
+  q.value = '';
+  ring.classList.add('busy');
+  const el = addBot();
+  await route(text)(el);
+  ring.classList.remove('busy');
+  busy = false;
+  sendBtn.disabled = false;
+}
+
+$('#composer').onsubmit = e => { e.preventDefault(); send(q.value); };
+$('#newChat').onclick = () => {
+  thread.innerHTML = '';
+  thread.classList.add('hidden');
+  thread.classList.remove('flex');
+  app.classList.remove('chatting');
+  hero3d.resetState();
+  ['#hero', '#suggest'].forEach(s => {
+    const n = $(s);
+    n.style.display = '';
+    n.getAnimations().forEach(a => a.cancel());
+  });
+  q.focus();
+};
+</script>
+</body>
+</html>
